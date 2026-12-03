@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/php2shell-anatomy-dark.png"><img alt="" src="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/php2shell-anatomy-light.png" width="96"></picture>
+
 # php2shell-anatomy
 
 [![CI](https://github.com/0-draft/php2shell-anatomy/actions/workflows/ci.yml/badge.svg)](https://github.com/0-draft/php2shell-anatomy/actions/workflows/ci.yml)
