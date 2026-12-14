@@ -52,12 +52,12 @@ npm run test:e2e   # Playwright (builds + previews first)
 
 ## Sources
 
-Last checked 2026-11-07. Technical claims follow PHP's own advisories where they exist; verify against [php.net](https://www.php.net/) and your OS vendor before acting.
+Last checked 2026-12-14. Technical claims follow PHP's own advisories where they exist; verify against [php.net](https://www.php.net/) and your OS vendor before acting.
 
-- PHP: [2026 release announcements](https://www.php.net/archive/2026.php), [GHSA-w8hw-w9fx-j79w](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) (CVE-2026-109618), [GHSA-6wmf-4rv5-p3rp](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (CVE-2026-109619)
+- PHP: [2026 release announcements](https://www.php.net/archive/2026.php), [GHSA-w8hw-w9fx-j79w](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) (CVE-2026-109618), [GHSA-6wmf-4rv5-p3rp](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (CVE-2026-109619); follow-up fixes of 2026-11-19: [GHSA-g3vh-838c-65v7](https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7) (CVE-2026-129481), [GHSA-2fjv-p558-g82m](https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m) (CVE-2026-129182), [GHSA-658j-r8rw-q6mx](https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx) (CVE-2026-115560)
 - CISA: [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (both CVEs added 2026-10-26)
 - CERT-EU: [Security Advisory 2026-018](https://cert.europa.eu/publications/security-advisories/2026-018/)
-- Distro trackers: [Debian](https://security-tracker.debian.org/tracker/CVE-2026-109618), [Ubuntu](https://ubuntu.com/security/CVE-2026-109618), [Red Hat RHSB-2026-013](https://access.redhat.com/security/vulnerabilities/RHSB-2026-013), [AlmaLinux](https://almalinux.org/blog/2026-10-21-php2shell-cve-2026-109618-cve-2026-109619/), [Alpine](https://security.alpinelinux.org/vuln/CVE-2026-109618)
+- Distro trackers: [Debian](https://security-tracker.debian.org/tracker/CVE-2026-109618), [Ubuntu](https://ubuntu.com/security/CVE-2026-109618) ([USN-9185-1](https://ubuntu.com/security/notices/USN-9185-1)), [Red Hat RHSB-2026-013](https://access.redhat.com/security/vulnerabilities/RHSB-2026-013), [AlmaLinux](https://almalinux.org/blog/2026-10-21-php2shell-cve-2026-109618-cve-2026-109619/), [Alpine](https://security.alpinelinux.org/vuln/CVE-2026-109618)
 - Vendor research: [Cloudflare](https://blog.cloudflare.com/php-vulnerabilities-waf-protection), [Sansec](https://sansec.io/research/php2shell)
 
 ## License
