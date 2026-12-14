@@ -11,7 +11,7 @@ export const content: Record<Lang, Record<string, any>> = {
     crit: 'CVSS v4.0 9.2 · CRITICAL',
     h1: 'One plain POST,<br>and PHP is <span class="g">theirs</span>.',
     sub: 'No upload form. No login. PHP’s own advisories confirm unauthenticated code execution over ordinary HTTP on <span class="hot">Apache mod_php</span>. On PHP-FPM it was shown through the CVE-2026-109619 session path, and CVE-2026-109618 is rated susceptible there from source analysis. That is php2shell. This page exists so you patch before it reaches you.',
-    statusHead: 'patch status · fixed 2026-10-21 · CISA KEV 2026-10-26',
+    statusHead: 'patch status · fixed 2026-10-21 · CISA KEV 2026-10-26 · follow-up 2026-11-19',
     stats: [
       ['9.2', 'CVSS v4.0', ''],
       ['unauth', 'no login required', ''],
@@ -23,7 +23,7 @@ export const content: Record<Lang, Record<string, any>> = {
       'PHP ships an out-of-cycle security release at <b>14:00 UTC, 2026-10-21</b> for 8.2 / 8.3 / 8.4 / 8.5. Have your update staged now. The gap between patch and weaponisation is expected to be tiny.',
     postBig: 'PATCH IS LIVE · UPDATE NOW',
     postNote:
-      'Fixed in <b>8.5.12 / 8.4.27 / 8.3.36 / 8.2.35</b> (2026-10-21). CISA added both CVEs to its <b>Known Exploited Vulnerabilities</b> catalog on 2026-10-26: this is being exploited in the wild. If you are below those versions, update now.',
+      'Fixed in 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 (2026-10-21). CISA added both CVEs to its <b>Known Exploited Vulnerabilities</b> catalog on 2026-10-26: this is being exploited in the wild. The 2026-11-19 releases <b>8.5.13 / 8.4.28 / 8.3.37 / 8.2.36</b> (and 8.6.0) close an incomplete fix for CVE-2026-109619, so go straight to those.',
     liveTag: 'live',
 
     lineageK: 'Lineage',
@@ -181,6 +181,7 @@ export const content: Record<Lang, Record<string, any>> = {
     expQ1: 'Your PHP branch',
     expQ2: 'WAF / Cloudflare filtering multipart POST?',
     verOpts: [
+      ['8.6', '8.6'],
       ['8.5', '8.5'],
       ['8.4', '8.4'],
       ['8.3', '8.3'],
@@ -198,7 +199,7 @@ export const content: Record<Lang, Record<string, any>> = {
       eol: [
         'crit',
         'Critical, and no patch is coming',
-        'Your branch is end-of-life. PHP shipped fixes only for 8.2 to 8.5. Some vendors (Ubuntu ESM, AlmaLinux, commercial LTS) backport it, but that is a stopgap, and a WAF rule only buys time.',
+        'Your branch is end-of-life. PHP shipped fixes only for 8.2 to 8.5 (8.6 was released with them). Some vendors (Ubuntu ESM, AlmaLinux, commercial LTS) backport it, but that is a stopgap, and a WAF rule only buys time.',
         'Install your vendor’s fixed package if there is one, then upgrade to 8.3+ (8.2 goes EOL on 2026-12-31).',
       ],
       supportedPre: [
@@ -210,7 +211,7 @@ export const content: Record<Lang, Record<string, any>> = {
       supportedPost: [
         'high',
         'High. The fix is out, apply it immediately.',
-        'Your branch (PHP {v}) has had a fix since 2026-10-21. CISA lists both CVEs as exploited in the wild, so an unpatched server is a live target.',
+        'Your branch (PHP {v}) has had a fix since 2026-10-21, and a follow-up fix since 2026-11-19. CISA lists both CVEs as exploited in the wild, so an unpatched server is a live target.',
         'Update to the latest {v}.x release (or your distro’s fixed package) right now, restart PHP-FPM / the web server, then confirm the running version. Keep edge filtering on until you’ve verified.',
       ],
       guardPre: [
@@ -271,7 +272,7 @@ export const content: Record<Lang, Record<string, any>> = {
         'follow-up',
         false,
         'Third CVE noted',
-        'PHP flags CVE-2026-115560, a narrower upload-progress bug the patched releases still have. It only matters if an app switches <code>session.serialize_handler</code> to <code>php</code> at runtime.',
+        'PHP flags CVE-2026-115560, a narrower upload-progress bug the 10-21 releases still have. It only matters when a session is written and read with different <code>session.serialize_handler</code> settings. Fixed on 2026-11-19.',
       ],
       [
         '2026-10-26',
@@ -279,6 +280,13 @@ export const content: Record<Lang, Record<string, any>> = {
         true,
         'Confirmed exploited',
         'CISA adds both CVEs to the Known Exploited Vulnerabilities catalog.',
+      ],
+      [
+        '2026-11-19',
+        'regular release',
+        true,
+        'Follow-up fixes',
+        'PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 fix CVE-2026-129481, an incomplete fix for CVE-2026-109619 on 8.3 and later, and CVE-2026-115560. On 8.5, CVE-2026-129182 closes more ways the stale backtrace survives shutdown. PHP 8.6.0 ships the same day with all of them.',
       ],
     ],
 
@@ -288,35 +296,48 @@ export const content: Record<Lang, Record<string, any>> = {
       'PHP fixed only the supported branches. Older ones get no official release; upgrading is the way out.',
     mxHead: ['PHP branch', 'Fixed in', 'Action'],
     mx: [
-      ['8.5', 'ok', '8.5.12', 'Update to 8.5.12 or later'],
-      ['8.4', 'ok', '8.4.27', 'Update to 8.4.27 or later'],
-      ['8.3', 'ok', '8.3.36', 'Update to 8.3.36 or later'],
-      ['8.2', 'ok', '8.2.35', 'Update to 8.2.35+; 8.2 is EOL on 2026-12-31'],
+      ['8.6', 'ok', '8.6.0', 'Released 2026-11-19 with every fix'],
+      ['8.5', 'ok', '8.5.13', 'Update to 8.5.13+ (8.5.12 fixed the original two)'],
+      ['8.4', 'ok', '8.4.28', 'Update to 8.4.28+ (8.4.27 fixed the original two)'],
+      ['8.3', 'ok', '8.3.37', 'Update to 8.3.37+ (8.3.36 fixed the original two)'],
+      ['8.2', 'ok', '8.2.36', 'Update to 8.2.36+; 8.2 is EOL on 2026-12-31'],
       ['8.1', 'eol', 'No release (EOL)', 'Vendor backport if you have one, then 8.3+'],
       ['8.0 / 7.x / 5.x', 'eol', 'No release (EOL)', 'Vendor backport if you have one, then 8.3+'],
     ],
     dxLead:
-      'Distro packages backport the fix, so their version numbers won’t match upstream. Fixed packages as of 2026-11-07:',
+      'Distro packages backport the fix, so their version numbers won’t match upstream. Fixed packages as of 2026-12-14, including the 2026-11-19 follow-up:',
     dxHead: ['OS / image', 'Fixed package', 'Note'],
     dx: [
-      ['Debian 13 trixie', 'ok', 'php8.4 8.4.27-1~deb13u1', 'DSA-6574-1'],
-      ['Debian 12 bookworm', 'ok', 'php8.2 8.2.35-1~deb12u1', 'DLA-4848-1'],
-      ['Ubuntu 26.04', 'ok', 'php8.5 8.5.4-0ubuntu1.5', 'USN-8948-1'],
-      ['Ubuntu 24.04', 'ok', 'php8.3 8.3.6-0ubuntu0.24.04.13', 'USN-8948-1'],
-      ['Ubuntu 22.04', 'ok', 'php8.1 8.1.2-1ubuntu2.28', 'USN-8948-1'],
-      ['Ubuntu 20.04 ESM', 'ok', 'php7.4 7.4.3-4ubuntu2.29+esm5', 'Ubuntu Pro required'],
+      ['Debian 13 trixie', 'ok', 'php8.4 8.4.28-1~deb13u1', 'DSA-6641-1'],
+      ['Debian 12 bookworm', 'ok', 'php8.2 8.2.36-1~deb12u1', 'DLA-4916-1'],
+      ['Ubuntu 26.10', 'ok', 'php8.5 8.5.9-0ubuntu2.2', 'USN-9185-1'],
+      ['Ubuntu 26.04', 'ok', 'php8.5 8.5.4-0ubuntu1.6', 'USN-9185-1'],
+      ['Ubuntu 24.04', 'ok', 'php8.3 8.3.6-0ubuntu0.24.04.14', 'USN-9185-1'],
+      ['Ubuntu 22.04', 'ok', 'php8.1 8.1.2-1ubuntu2.29', 'USN-9185-1'],
+      ['Ubuntu 20.04 ESM', 'ok', 'php7.4 7.4.3-4ubuntu2.29+esm6', 'Ubuntu Pro required'],
       ['AlmaLinux 8 / 9 / 10', 'ok', 'all php streams', 'Fixed 2026-10-21, incl. retired streams'],
-      ['RHEL 8 / 9 / 10', 'eol', 'rolling out', 'RHSB-2026-013: check the erratum for your stream'],
+      [
+        'RHEL 8 / 9 / 10',
+        'ok',
+        'all php streams',
+        'RHSB-2026-013; follow-up for 9 / 10 shipped 2026-11-20 to 11-24',
+      ],
       [
         'Alpine 3.24 / edge',
         'ok',
-        'php83 8.3.36 · php84 8.4.27 · php85 8.5.12',
-        'No fix listed for 3.20–3.23',
+        'php83 8.3.37 · php84 8.4.28 · php85 8.5.13',
+        'Includes the follow-up',
+      ],
+      [
+        'Alpine 3.22 / 3.23',
+        'eol',
+        'php83 8.3.36 · php84 8.4.27',
+        'Original two only; CVE-2026-129481 not listed yet',
       ],
       [
         'Docker php images',
         'ok',
-        '8.5.12 · 8.4.27 · 8.3.36 · 8.2.35',
+        '8.6.0 · 8.5.13 · 8.4.28 · 8.3.37 · 8.2.36',
         'Re-pull and rebuild your images',
       ],
     ],
@@ -345,7 +366,7 @@ export const content: Record<Lang, Record<string, any>> = {
         '01',
         'Patch to a fixed release',
         'Primary',
-        'Update to 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 or later (or your distro’s fixed package), restart PHP-FPM / the web server, and confirm with <code>php -v</code>. This is the only real cure.',
+        'Update to 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 or later, or 8.6.0 (or your distro’s fixed package), restart PHP-FPM / the web server, and confirm with <code>php -v</code>. This is the only real cure.',
         true,
       ],
       [
@@ -402,7 +423,7 @@ export const content: Record<Lang, Record<string, any>> = {
     footLead:
       '<b>php2shell-anatomy</b> is an awareness page explaining a fresh PHP zero-day (CVE-2026-109618 / CVE-2026-109619) so people patch in time. Built for defenders.',
     footDisc:
-      'No exploit code, payloads or reproduction steps are included, by design. Technical claims are drawn from PHP’s advisories, CISA, distro security trackers and public reporting, last checked 2026-11-07. Verify against php.net and your vendor before acting.',
+      'No exploit code, payloads or reproduction steps are included, by design. Technical claims are drawn from PHP’s advisories, CISA, distro security trackers and public reporting, last checked 2026-12-14. Verify against php.net and your vendor before acting.',
   },
 
   ja: {
@@ -411,7 +432,7 @@ export const content: Record<Lang, Record<string, any>> = {
     crit: 'CVSS v4.0 9.2 · 緊急',
     h1: 'ただのPOSTで、<br>PHPは<span class="g">奪われる</span>。',
     sub: 'アップロード欄も、ログインも要らない。PHP公式アドバイザリによれば、普通のHTTPリクエストからの未認証コード実行が <span class="hot">Apache mod_php</span> で実証済み。PHP-FPM では CVE-2026-109619 のセッション経路で実証され、CVE-2026-109618 もソース解析上は影響を受けるとされる。それが php2shell。手遅れになる前にパッチを当ててほしくて、このページを作った。',
-    statusHead: 'パッチ状況 · 2026-10-21 修正 · CISA KEV 2026-10-26',
+    statusHead: 'パッチ状況 · 2026-10-21 修正 · CISA KEV 2026-10-26 · 追加修正 2026-11-19',
     stats: [
       ['9.2', 'CVSS v4.0', ''],
       ['未認証', 'ログイン不要', ''],
@@ -423,7 +444,7 @@ export const content: Record<Lang, Record<string, any>> = {
       'PHPは <b>2026-10-21 14:00 UTC</b> に 8.2 / 8.3 / 8.4 / 8.5 向けの緊急リリースを出す。更新準備は今のうちに。パッチ公開から武器化までの猶予はごく短いと見られている。',
     postBig: 'パッチ公開済み · 今すぐ更新を',
     postNote:
-      '修正版は <b>8.5.12 / 8.4.27 / 8.3.36 / 8.2.35</b>(2026-10-21)。CISAは 2026-10-26 に両CVEを <b>Known Exploited Vulnerabilities</b> カタログに追加した。実際に悪用されている。これより古い版なら、今すぐ更新を。',
+      '修正版は 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35(2026-10-21)。CISAは 2026-10-26 に両CVEを <b>Known Exploited Vulnerabilities</b> カタログに追加した。実際に悪用されている。2026-11-19 の <b>8.5.13 / 8.4.28 / 8.3.37 / 8.2.36</b>(と 8.6.0)は CVE-2026-109619 の修正漏れを塞いでいるので、最初からこちらへ。',
     liveTag: 'live',
 
     lineageK: '系譜',
@@ -581,6 +602,7 @@ export const content: Record<Lang, Record<string, any>> = {
     expQ1: 'PHPのブランチ',
     expQ2: 'WAF/Cloudflareで multipart POST を制限している？',
     verOpts: [
+      ['8.6', '8.6'],
       ['8.5', '8.5'],
       ['8.4', '8.4'],
       ['8.3', '8.3'],
@@ -598,7 +620,7 @@ export const content: Record<Lang, Record<string, any>> = {
       eol: [
         'crit',
         '緊急。しかもパッチは来ない。',
-        'あなたのブランチはEOL。PHP公式の修正は 8.2〜8.5 のみ。一部ベンダー(Ubuntu ESM、AlmaLinux、商用LTS)がバックポートしているが応急処置で、WAFルールも時間稼ぎにしかならない。',
+        'あなたのブランチはEOL。PHP公式の修正は 8.2〜8.5 のみ(8.6 は修正込みで出た)。一部ベンダー(Ubuntu ESM、AlmaLinux、商用LTS)がバックポートしているが応急処置で、WAFルールも時間稼ぎにしかならない。',
         'ベンダーの修正パッケージがあれば入れ、8.3+ へ上げる(8.2 は 2026-12-31 にEOL)。',
       ],
       supportedPre: [
@@ -610,7 +632,7 @@ export const content: Record<Lang, Record<string, any>> = {
       supportedPost: [
         'high',
         '高。修正は出た。直ちに適用を。',
-        'あなたのブランチ(PHP {v})は 2026-10-21 から修正版がある。CISAは両CVEを実際に悪用されたものとして登録済み。未適用のサーバーは現役の標的。',
+        'あなたのブランチ(PHP {v})は 2026-10-21 から修正版があり、2026-11-19 に追加修正も出た。CISAは両CVEを実際に悪用されたものとして登録済み。未適用のサーバーは現役の標的。',
         '最新の {v}.x(またはディストリの修正パッケージ)へ今すぐ更新し、PHP-FPM / Webサーバーを再起動して稼働版を確認。検証が済むまでエッジのフィルタは維持を。',
       ],
       guardPre: [
@@ -671,7 +693,7 @@ export const content: Record<Lang, Record<string, any>> = {
         '追補',
         false,
         '3件目のCVE',
-        'PHPが CVE-2026-115560 を告知。アップロード進捗まわりの狭い問題で、修正版にも残る。影響するのはアプリが実行時に <code>session.serialize_handler</code> を <code>php</code> へ切り替える場合だけ。',
+        'PHPが CVE-2026-115560 を告知。アップロード進捗まわりの狭い問題で、10-21 の修正版にも残る。影響するのは、同じセッションを異なる <code>session.serialize_handler</code> で書いて読む場合だけ。2026-11-19 に修正。',
       ],
       [
         '2026-10-26',
@@ -680,6 +702,13 @@ export const content: Record<Lang, Record<string, any>> = {
         '悪用を確認',
         'CISAが両CVEを Known Exploited Vulnerabilities カタログに追加。',
       ],
+      [
+        '2026-11-19',
+        '定例リリース',
+        true,
+        '追加修正',
+        'PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 が、8.3 以降での CVE-2026-109619 の修正漏れ CVE-2026-129481 と CVE-2026-115560 を修正。8.5 では CVE-2026-129182 で、古いバックトレースが終了処理を生き延びる別の経路も塞いだ。同日に出た PHP 8.6.0 はすべて修正済み。',
+      ],
     ],
 
     nmMx: '影響範囲',
@@ -687,10 +716,11 @@ export const content: Record<Lang, Record<string, any>> = {
     mxLead: 'PHP公式の修正はサポート中のブランチだけ。古いブランチは上げるしかない。',
     mxHead: ['PHPブランチ', '修正版', '取るべき行動'],
     mx: [
-      ['8.5', 'ok', '8.5.12', '8.5.12 以降へ更新'],
-      ['8.4', 'ok', '8.4.27', '8.4.27 以降へ更新'],
-      ['8.3', 'ok', '8.3.36', '8.3.36 以降へ更新'],
-      ['8.2', 'ok', '8.2.35', '8.2.35 以降へ。8.2 は 2026-12-31 にEOL'],
+      ['8.6', 'ok', '8.6.0', '2026-11-19 に全修正込みでリリース'],
+      ['8.5', 'ok', '8.5.13', '8.5.13 以降へ(元の2件は 8.5.12 で修正)'],
+      ['8.4', 'ok', '8.4.28', '8.4.28 以降へ(元の2件は 8.4.27 で修正)'],
+      ['8.3', 'ok', '8.3.37', '8.3.37 以降へ(元の2件は 8.3.36 で修正)'],
+      ['8.2', 'ok', '8.2.36', '8.2.36 以降へ。8.2 は 2026-12-31 にEOL'],
       ['8.1', 'eol', '公式版なし(EOL)', 'ベンダーのバックポートがあれば適用、その上で 8.3+ へ'],
       [
         '8.0 / 7.x / 5.x',
@@ -700,32 +730,39 @@ export const content: Record<Lang, Record<string, any>> = {
       ],
     ],
     dxLead:
-      'ディストリは修正をバックポートするので、版番号は公式と一致しない。修正パッケージ(2026-11-07 時点):',
+      'ディストリは修正をバックポートするので、版番号は公式と一致しない。修正パッケージ(2026-12-14 時点、2026-11-19 の追加修正込み):',
     dxHead: ['OS / イメージ', '修正パッケージ', '備考'],
     dx: [
-      ['Debian 13 trixie', 'ok', 'php8.4 8.4.27-1~deb13u1', 'DSA-6574-1'],
-      ['Debian 12 bookworm', 'ok', 'php8.2 8.2.35-1~deb12u1', 'DLA-4848-1'],
-      ['Ubuntu 26.04', 'ok', 'php8.5 8.5.4-0ubuntu1.5', 'USN-8948-1'],
-      ['Ubuntu 24.04', 'ok', 'php8.3 8.3.6-0ubuntu0.24.04.13', 'USN-8948-1'],
-      ['Ubuntu 22.04', 'ok', 'php8.1 8.1.2-1ubuntu2.28', 'USN-8948-1'],
-      ['Ubuntu 20.04 ESM', 'ok', 'php7.4 7.4.3-4ubuntu2.29+esm5', 'Ubuntu Pro が必要'],
+      ['Debian 13 trixie', 'ok', 'php8.4 8.4.28-1~deb13u1', 'DSA-6641-1'],
+      ['Debian 12 bookworm', 'ok', 'php8.2 8.2.36-1~deb12u1', 'DLA-4916-1'],
+      ['Ubuntu 26.10', 'ok', 'php8.5 8.5.9-0ubuntu2.2', 'USN-9185-1'],
+      ['Ubuntu 26.04', 'ok', 'php8.5 8.5.4-0ubuntu1.6', 'USN-9185-1'],
+      ['Ubuntu 24.04', 'ok', 'php8.3 8.3.6-0ubuntu0.24.04.14', 'USN-9185-1'],
+      ['Ubuntu 22.04', 'ok', 'php8.1 8.1.2-1ubuntu2.29', 'USN-9185-1'],
+      ['Ubuntu 20.04 ESM', 'ok', 'php7.4 7.4.3-4ubuntu2.29+esm6', 'Ubuntu Pro が必要'],
       [
         'AlmaLinux 8 / 9 / 10',
         'ok',
         '全 php ストリーム',
         '2026-10-21 修正。サポート終了ストリームも含む',
       ],
-      ['RHEL 8 / 9 / 10', 'eol', '順次提供中', 'RHSB-2026-013: 自分のストリームの erratum を確認'],
       [
-        'Alpine 3.24 / edge',
+        'RHEL 8 / 9 / 10',
         'ok',
-        'php83 8.3.36 · php84 8.4.27 · php85 8.5.12',
-        '3.20〜3.23 は修正の掲載なし',
+        '全 php ストリーム',
+        'RHSB-2026-013。9 / 10 の追加修正は 2026-11-20〜11-24 に提供',
+      ],
+      ['Alpine 3.24 / edge', 'ok', 'php83 8.3.37 · php84 8.4.28 · php85 8.5.13', '追加修正込み'],
+      [
+        'Alpine 3.22 / 3.23',
+        'eol',
+        'php83 8.3.36 · php84 8.4.27',
+        '元の2件のみ。CVE-2026-129481 は未掲載',
       ],
       [
         'Docker php イメージ',
         'ok',
-        '8.5.12 · 8.4.27 · 8.3.36 · 8.2.35',
+        '8.6.0 · 8.5.13 · 8.4.28 · 8.3.37 · 8.2.36',
         'pull し直してイメージを再ビルド',
       ],
     ],
@@ -754,7 +791,7 @@ export const content: Record<Lang, Record<string, any>> = {
         '01',
         '修正版へパッチ',
         '最優先',
-        '8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 以降(またはディストリの修正パッケージ)へ更新し、PHP-FPM / Webサーバーを再起動して <code>php -v</code> で確認。唯一の本当の治療。',
+        '8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 以降か 8.6.0(またはディストリの修正パッケージ)へ更新し、PHP-FPM / Webサーバーを再起動して <code>php -v</code> で確認。唯一の本当の治療。',
         true,
       ],
       [
@@ -811,6 +848,6 @@ export const content: Record<Lang, Record<string, any>> = {
     footLead:
       '<b>php2shell-anatomy</b> は、新しいPHPのゼロデイ(CVE-2026-109618 / CVE-2026-109619)を手遅れになる前に塞いでもらうための注意喚起ページ。防御側のために作った。',
     footDisc:
-      '攻撃コード・ペイロード・再現手順は意図的に一切含めていない。技術的記述は PHP公式アドバイザリ、CISA、各ディストリのセキュリティトラッカー、公開報道に基づく(最終確認 2026-11-07)。対応前に php.net と各ベンダーで確認を。',
+      '攻撃コード・ペイロード・再現手順は意図的に一切含めていない。技術的記述は PHP公式アドバイザリ、CISA、各ディストリのセキュリティトラッカー、公開報道に基づく(最終確認 2026-12-14)。対応前に php.net と各ベンダーで確認を。',
   },
 };

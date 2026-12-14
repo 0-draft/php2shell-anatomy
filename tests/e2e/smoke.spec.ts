@@ -22,9 +22,9 @@ test('renders the page with live status and no app errors', async ({ page }) => 
   // every plate renders its cards
   await expect(page.locator('#whyCards .why-card')).toHaveCount(4);
   await expect(page.locator('#defs .def')).toHaveCount(8);
-  await expect(page.locator('#matrix .mrow:not(.head)')).toHaveCount(6);
-  await expect(page.locator('#distroMatrix .mrow:not(.head)')).toHaveCount(10);
-  await expect(page.locator('#tl .tl-item')).toHaveCount(6);
+  await expect(page.locator('#matrix .mrow:not(.head)')).toHaveCount(7);
+  await expect(page.locator('#distroMatrix .mrow:not(.head)')).toHaveCount(12);
+  await expect(page.locator('#tl .tl-item')).toHaveCount(7);
   expect(errors).toEqual([]);
 });
 
