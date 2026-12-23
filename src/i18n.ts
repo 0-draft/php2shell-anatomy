@@ -1,853 +1,611 @@
-// All human-readable copy, EN + JA. Rendered statically (EN) at build time and
-// swapped at runtime by src/scripts/app.ts. Data drawn from public reporting on
-// php2shell (CVE-2026-109618 / CVE-2026-109619); see README for sources.
+// All human-readable copy, EN + JA. Both languages are rendered into the page at
+// build time; src/scripts/app.ts only switches between them. Sources are listed
+// in SOURCES below and in the README.
+
+import type { CheckState } from './logic';
 
 export type Lang = 'en' | 'ja';
 
-export const content: Record<Lang, Record<string, any>> = {
+/** Label and body of one table row. Bodies may contain inline HTML. */
+type Row = [label: string, body: string];
+
+export interface Copy {
+  switchTo: string;
+  frozen: string;
+  title: string;
+  description: string;
+  h1: string;
+  summary: string;
+
+  checkLabel: string;
+  checkButton: string;
+  checkHint: string;
+  /** `{v}` is the version typed in, `{t}` the release to move to. */
+  results: Record<CheckState, [verdict: string, action: string]>;
+  vendorNote: string;
+
+  versionsCaption: string;
+  versionsHead: [branch: string, affected: string, first: string, full: string];
+  andOlder: string;
+  neverAffected: string;
+  noRelease: string;
+  notes: Record<string, string>;
+  yours: string;
+
+  facts: Row[];
+
+  fixH: string;
+  fixSteps: Row[];
+  waitH: string;
+  waitLead: string;
+  waitHead: [string, string];
+  waitRows: Row[];
+  mythH: string;
+  myths: string[];
+
+  packagesH: string;
+  packagesLead: string;
+  packagesHead: [string, string];
+  packages: [os: string, pkgs: string[], note: string][];
+
+  flawsH: string;
+  flawsLead: string;
+  flawsHead: [string, string];
+  flaws: Row[];
+  afterH: string;
+  after: string[];
+
+  timelineH: string;
+  timelineHead: [string, string];
+  timeline: Row[];
+  postSummary: string;
+  post: string;
+  postBy: string;
+  postLink: string;
+
+  sourcesH: string;
+  sourcesLead: string;
+}
+
+export const POST_URL = 'https://x.com/takaichi_sanae/status/2112890642590564386';
+
+export const SOURCES: [publisher: string, links: [label: string, url: string][]][] = [
+  [
+    'PHP',
+    [
+      ['2026 release announcements', 'https://www.php.net/archive/2026.php'],
+      [
+        'GHSA-w8hw-w9fx-j79w (CVE-2026-109618)',
+        'https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w',
+      ],
+      [
+        'GHSA-6wmf-4rv5-p3rp (CVE-2026-109619)',
+        'https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp',
+      ],
+      [
+        'GHSA-g3vh-838c-65v7 (CVE-2026-129481)',
+        'https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7',
+      ],
+      [
+        'GHSA-2fjv-p558-g82m (CVE-2026-129182)',
+        'https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m',
+      ],
+      [
+        'GHSA-658j-r8rw-q6mx (CVE-2026-115560)',
+        'https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx',
+      ],
+    ],
+  ],
+  [
+    'CISA',
+    [
+      [
+        'Known Exploited Vulnerabilities catalog',
+        'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+      ],
+    ],
+  ],
+  [
+    'CERT-EU',
+    [
+      [
+        'Security Advisory 2026-018',
+        'https://cert.europa.eu/publications/security-advisories/2026-018/',
+      ],
+    ],
+  ],
+  ['Debian', [['CVE-2026-109618', 'https://security-tracker.debian.org/tracker/CVE-2026-109618']]],
+  [
+    'Ubuntu',
+    [
+      ['CVE-2026-109618', 'https://ubuntu.com/security/CVE-2026-109618'],
+      ['USN-9185-1', 'https://ubuntu.com/security/notices/USN-9185-1'],
+    ],
+  ],
+  [
+    'Red Hat',
+    [['RHSB-2026-013', 'https://access.redhat.com/security/vulnerabilities/RHSB-2026-013']],
+  ],
+  [
+    'AlmaLinux',
+    [
+      [
+        'php2shell: CVE-2026-109618 and CVE-2026-109619',
+        'https://almalinux.org/blog/2026-10-21-php2shell-cve-2026-109618-cve-2026-109619/',
+      ],
+    ],
+  ],
+  ['Alpine', [['CVE-2026-109618', 'https://security.alpinelinux.org/vuln/CVE-2026-109618']]],
+  [
+    'Cloudflare',
+    [
+      [
+        'PHP vulnerabilities: WAF protection',
+        'https://blog.cloudflare.com/php-vulnerabilities-waf-protection',
+      ],
+    ],
+  ],
+  ['Sansec', [['php2shell', 'https://sansec.io/research/php2shell']]],
+  [
+    'The Hacker News',
+    [
+      [
+        'php2shell: what actually protects you',
+        'https://thehackernews.com/2026/10/php2shell-what-actually-protects-you.html',
+      ],
+    ],
+  ],
+  [
+    'SecurityWeek',
+    [
+      [
+        'Mass exploitation looms for leaked PHP flaws',
+        'https://www.securityweek.com/php2shell-mass-exploitation-looms-for-leaked-critical-php-flaws/',
+      ],
+    ],
+  ],
+];
+
+export const content: Record<Lang, Copy> = {
   en: {
-    _label: '日本語',
-    badge: 'ZERO-DAY · AWARENESS',
-    crit: 'CVSS v4.0 9.2 · CRITICAL',
-    h1: 'One plain POST,<br>and PHP is <span class="g">theirs</span>.',
-    sub: 'No upload form. No login. PHP’s own advisories confirm unauthenticated code execution over ordinary HTTP on <span class="hot">Apache mod_php</span>. On PHP-FPM it was shown through the CVE-2026-109619 session path, and CVE-2026-109618 is rated susceptible there from source analysis. That is php2shell. This page exists so you patch before it reaches you.',
-    statusHead: 'patch status · fixed 2026-10-21 · CISA KEV 2026-10-26 · follow-up 2026-11-19',
-    stats: [
-      ['9.2', 'CVSS v4.0', ''],
-      ['unauth', 'no login required', ''],
-      ['PHP 5.4+', 'claimed impact', 'cool'],
-      ['KEV', 'CISA: exploited in the wild', 'cool'],
-    ],
-    preBig: 'T− {t} to patch',
-    preNote:
-      'PHP ships an out-of-cycle security release at <b>14:00 UTC, 2026-10-21</b> for 8.2 / 8.3 / 8.4 / 8.5. Have your update staged now. The gap between patch and weaponisation is expected to be tiny.',
-    postBig: 'PATCH IS LIVE · UPDATE NOW',
-    postNote:
-      'Fixed in 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 (2026-10-21). CISA added both CVEs to its <b>Known Exploited Vulnerabilities</b> catalog on 2026-10-26: this is being exploited in the wild. The 2026-11-19 releases <b>8.5.13 / 8.4.28 / 8.3.37 / 8.2.36</b> (and 8.6.0) close an incomplete fix for CVE-2026-109619, so go straight to those.',
-    liveTag: 'live',
+    switchTo: '日本語',
+    frozen: 'Information as of 2026-12-14. This page is no longer updated.',
+    title: 'php2shell: affected and fixed PHP versions',
+    description:
+      'Which PHP versions are affected by php2shell (CVE-2026-109618 and CVE-2026-109619), which releases and distro packages fix it, and what to do if you cannot update. As of 2026-12-14.',
+    h1: 'php2shell: is your PHP affected?',
+    summary:
+      'Two critical flaws in PHP itself, CVE-2026-109618 and CVE-2026-109619, let an attacker run code on a web server without logging in. PHP fixed them on 2026-10-21 and completed the fix on 2026-11-19.',
 
-    lineageK: 'Lineage',
-    lineage: [
-      ['Heartbleed', '2014'],
-      ['Shellshock', '2014'],
-      ['Log4Shell', '2021'],
-      ['php2shell', '2026'],
-    ],
-
-    pmKicker: 'QUOTED POST',
-    pmTitle: 'Even the Prime Minister told you to patch tonight.',
-    pmBody:
-      'An urgent request for tonight.<br><br>PHP’s security team has issued an advisory about two critical vulnerabilities in PHP, which is used by a great many websites.<br><br>Please check whether your public sites use PHP, and prepare to apply the fix released tonight at 23:00 JST as quickly as possible.<br><br>If applying it promptly is difficult, temporarily taking the site offline is one effective way to reduce risk.<br><br>Our national cyber office is posting related information on its X account too, so please refer to that as well.',
-    pmAttrib:
-      'Quoted from Prime Minister Sanae Takaichi (@takaichi_sanae) on X, posted shortly before 22:00 JST on 2026-10-21. English translation of the Japanese original.',
-    pmViewOn: 'Original post on X',
-    pmQuip:
-      'When the head of government announces your maintenance window, “I’ll get to it after lunch” stops being a plan. <b>23:00 JST = 14:00 UTC</b>, the same clock ticking at the top of this page.',
-
-    nmWhy: "Why it's different",
-    whyH: '“We’re not affected” doesn’t hold here.',
-    whyLead:
-      'An ordinary web shell is the story of one vulnerable app getting one file dropped in it. php2shell is different. The flaw is reported to live in <b>PHP itself</b>, with no special feature and no risky setting required. If your site runs PHP, you’re in scope.',
-    why: [
-      [
-        '01 · core flaw',
-        'Not a plugin. PHP itself.',
-        'It isn’t a bug in some WordPress plugin or one framework. It’s reported in the PHP interpreter, so it <b>doesn’t care what your site is built with</b>.',
+    checkLabel: 'Your PHP version',
+    checkButton: 'Check',
+    checkHint: 'Type the number that <code>php -v</code> prints, such as 8.3.6.',
+    results: {
+      fixed: ['PHP {v} has all the fixes.', 'Nothing to update for php2shell.'],
+      partial: [
+        'PHP {v} has the first fix only.',
+        'Update to {t} or later. The first fix for CVE-2026-109619 was incomplete.',
       ],
-      [
-        '02 · default on',
-        'No special setup needed',
-        'The demonstrated path for CVE-2026-109619, <code>session.upload_progress</code>, has been <b>on by default since PHP 5.4</b>. Nobody has to misconfigure anything for it to apply.',
+      partial82: [
+        'PHP {v} fixes the original two flaws only.',
+        'Update to {t} or later, which also fixes CVE-2026-115560.',
       ],
-      [
-        '03 · unauthenticated',
-        'No login, no upload field',
-        'Even a site with no upload feature can be reached by <b>a POST to any PHP endpoint</b>. “We blocked uploads” does not save you.',
-      ],
-      [
-        '04 · whole ecosystem',
-        'Shown across major CMS and frameworks',
-        'Leaked footage reportedly showed it working on WordPress, Drupal, Joomla, Magento, Laravel, Symfony, MediaWiki, phpBB and WHMCS.',
-      ],
-    ],
-
-    nmHow: 'How it works',
-    howH: 'In plain terms. No recipe.',
-    howLead:
-      'You don’t need exploit details to grasp why this is bad. Here is the shape of it, at a level that informs defenders without handing anyone a weapon.',
-    howCaution:
-      'Mechanism below is high-level, based on PHP’s own advisories (GHSA-w8hw-w9fx-j79w, GHSA-6wmf-4rv5-p3rp). They are two separate bugs. No reproduction steps are shown here.',
-    how: [
-      [
-        'Reached through',
-        'Ordinary requests, default config',
-        'No login and no special feature. For CVE-2026-109619 the demonstrated route is PHP’s built-in upload-progress tracking, which is on by default, so an ordinary POST can reach it.',
-        'entry',
-      ],
-      [
-        'The bug class',
-        'Two memory-safety flaws',
-        'CVE-2026-109618: an out-of-memory bailout fires while request memory is only half set up, and shutdown cleanup then touches the broken memory. CVE-2026-109619: a long-lived worker keeps internal state pointing at memory freed by an earlier failed request (use-after-free). Both can be steered into running attacker code.',
-        'defect',
-      ],
-      [
-        'The payoff',
-        'Code execution as the web user',
-        'The end result is remote code execution: commands run as the PHP / web-server process. From there: read secrets and DB credentials, pivot inward, drop a persistent shell.',
-        'impact',
-      ],
-    ],
-
-    nmSeq: 'Attack sequence',
-    seqH: 'What an intrusion actually looks like.',
-    seqLead:
-      'From the attacker’s side, it’s a routine. Watch the stages they walk through, and what you lose at each one. This is the consequence, not a how-to.',
-    seqDamage: 'what you lose',
-    attackSeq: [
-      [
-        'Recon',
-        'You’re found by a scanner, not a person',
-        'Attackers mass-scan the internet for servers in the vulnerable PHP range. Nobody singled you out; your address simply matched.',
-        'Targeted automatically, at internet scale.',
-      ],
-      [
-        'Break in',
-        'One ordinary request, no alarm',
-        'A single normal-looking POST reaches the core flaw. No login, no upload form, and little that reads as “an attack” in your app logs.',
-        'Code now runs on your box as the web user.',
-      ],
-      [
-        'Grip',
-        'Your server starts taking their commands',
-        'With code execution, the machine answers to them. They read your application source, its configuration and its environment.',
-        'Source, config and secrets exposed.',
-      ],
-      [
-        'Loot',
-        'Secrets walk out the door',
-        'Database credentials, API keys, session secrets and customer records are collected and quietly sent out.',
-        'Data breach. Credentials stolen.',
-      ],
-      [
-        'Pivot',
-        'The blast spreads inward',
-        'Stolen credentials and internal reach let them move to the database, internal services and neighbouring hosts, their traffic dressed as normal web requests.',
-        'The breach spreads past the web server.',
-      ],
-      [
-        'Persist',
-        'They stay, even after you patch',
-        'A hidden backdoor is left behind, and ransomware may be staged. Closing the hole does not evict someone already inside.',
-        'Lingering access, ransom, downtime.',
-      ],
-    ],
-
-    seqPlay: 'Play the attack',
-    seqReplay: 'Replay',
-    seqThreat: 'threat',
-    seqIllus: 'illustrative replay · not real data',
-    seqNodes: {
-      attacker: 'Attacker',
-      edge: 'Edge / WAF',
-      web: 'Your PHP server',
-      db: 'Database',
-      internal: 'Internal network',
-    },
-    attackTerm: [
-      [
-        '$ mass-scan 0.0.0.0/0 :80,443',
-        '[+] N,NNN,NNN PHP hosts fingerprinted',
-        '[>] target.example.com → PHP 8.3 · in range',
-      ],
-      [
-        '[*] one ordinary POST → /any.php',
-        '[+] 200 OK · no auth, nothing in the app log',
-        '[+] code execution as www-data',
-      ],
-      ['$ id → uid=33(www-data)', '$ cat config.php', '[+] DB_PASS and API keys captured'],
-      ['[*] dumping users …', '[+] NNN,NNN records exfiltrated', '[+] NN live API keys taken'],
-      [
-        '$ mysql -h db-internal …',
-        '[+] pivoted into 10.0.0.0/24',
-        '[+] N internal hosts reachable',
-      ],
-      ['[*] planting backdoor …', '[+] persistence established', '[!] ransomware staged'],
-    ],
-
-    nmExp: 'Exposure check',
-    expH: 'Are you exposed?',
-    expLead:
-      'Pick your situation. This is a quick orientation, not a scan. When in doubt, assume exposed and patch.',
-    expQ1: 'Your PHP branch',
-    expQ2: 'WAF / Cloudflare filtering multipart POST?',
-    verOpts: [
-      ['8.6', '8.6'],
-      ['8.5', '8.5'],
-      ['8.4', '8.4'],
-      ['8.3', '8.3'],
-      ['8.2', '8.2'],
-      ['8.1 or older', 'eol'],
-      ['not sure', 'unknown'],
-    ],
-    wafOpts: [
-      ['yes', 'yes'],
-      ['no', 'no'],
-      ['not sure', 'unknown'],
-    ],
-    levelLabels: { crit: 'CRITICAL', high: 'HIGH', guard: 'SHIELDED' },
-    verdicts: {
+      affected: ['PHP {v} is affected.', 'Update to {t} or later.'],
       eol: [
-        'crit',
-        'Critical, and no patch is coming',
-        'Your branch is end-of-life. PHP shipped fixes only for 8.2 to 8.5 (8.6 was released with them). Some vendors (Ubuntu ESM, AlmaLinux, commercial LTS) backport it, but that is a stopgap, and a WAF rule only buys time.',
-        'Install your vendor’s fixed package if there is one, then upgrade to 8.3+ (8.2 goes EOL on 2026-12-31).',
+        'PHP {v} is end-of-life. PHP released no fix for it.',
+        'Install a fixed package from your OS vendor if there is one, then move to 8.3 or later.',
       ],
-      supportedPre: [
-        'high',
-        'High. Patch the moment it lands.',
-        'Your branch (PHP {v}) gets a fix at 14:00 UTC on 2026-10-21. Until it’s applied you’re exposed; interim filtering helps but is not a cure.',
-        'Stage the update now. The instant the release is out, apply it. Meanwhile, filter multipart POSTs at the edge and disable <code>session.upload_progress</code>.',
+      vendor: [
+        'PHP {v} here is an OS package, so its number does not tell you.',
+        'Compare the full package version with the <a href="#packages-en">fixed packages</a> below.',
       ],
-      supportedPost: [
-        'high',
-        'High. The fix is out, apply it immediately.',
-        'Your branch (PHP {v}) has had a fix since 2026-10-21, and a follow-up fix since 2026-11-19. CISA lists both CVEs as exploited in the wild, so an unpatched server is a live target.',
-        'Update to the latest {v}.x release (or your distro’s fixed package) right now, restart PHP-FPM / the web server, then confirm the running version. Keep edge filtering on until you’ve verified.',
+      needsPatch: [
+        'The last number is missing.',
+        'On PHP {v}, every release from {t} on has all the fixes.',
       ],
-      guardPre: [
-        'guard',
-        'Partly shielded, but patch is still the fix',
-        'Edge filtering of multipart POSTs can blunt early attempts, which buys time. It is <b>not</b> a substitute for the patch: filters get bypassed.',
-        'Keep the filter on, then apply the 14:00 UTC release as soon as it’s out. Verify the version afterwards.',
+      prerelease: ['This page has no data on pre-releases.', 'Move to {t} or later.'],
+      newer: [
+        'This page has no data on PHP {v}.',
+        'It covers PHP up to 8.6, as of 2026-12-14. Check php.net.',
       ],
-      guardPost: [
-        'guard',
-        'Shield up. Now finish the job.',
-        'Your edge filter helps, but the real fix shipped on 2026-10-21. Attackers were already reworking payloads to slip past WAF rules, so relying on a WAF alone against a core RCE is a losing bet.',
-        'Apply the official patch now, verify the running PHP version, and leave the filter in place as defence-in-depth.',
-      ],
-      unknown: [
-        'high',
-        'Treat as exposed until proven otherwise',
-        'If you’re unsure of your version or protection, assume the worst: a default PHP install in the claimed range is reportedly reachable with no special conditions.',
-        'Find your PHP version (<code>php -v</code> / your host panel), then follow the supported-branch or EOL path above. Don’t wait to be certain.',
-      ],
+      unreadable: ['No version number found.', 'Type three numbers with dots, such as 8.3.6.'],
     },
+    vendorNote:
+      'If PHP came from your Linux distribution, an old number can still be fixed. Check the <a href="#packages-en">package table</a>.',
 
-    nmTl: 'The race',
-    tlH: 'Leaked early. Patched late. Exploited fast.',
-    tlLead:
-      'What makes php2shell frightening isn’t only the bug. It’s the timeline. Details got out before the fix, turning disclosure into a sprint.',
-    tl: [
+    versionsCaption: 'Affected and fixed PHP versions',
+    versionsHead: [
+      'PHP',
+      'Affected',
+      'First fix <small>2026-10-21</small>',
+      'Complete fix <small>2026-11-19</small>',
+    ],
+    andOlder: '{v} and older',
+    neverAffected: 'Released with every fix',
+    noRelease:
+      'No release from PHP. Use a vendor package if you have one, then move to 8.3 or later.',
+    notes: { '8.2': 'End-of-life on 2026-12-31', eol: 'End-of-life' },
+    yours: 'Your version',
+
+    facts: [
+      ['Severity', 'Critical, CVSS v4.0 score 9.2'],
       [
-        '2026-10-20',
-        '~2 days early',
-        false,
-        'Details leak',
-        'Information leaked ahead of coordinated disclosure. PHP issues an advance notice; CERT-EU publishes Security Advisory 2026-018.',
+        'Exploited',
+        'Yes. CISA added both CVEs to its Known Exploited Vulnerabilities catalog on 2026-10-26.',
       ],
       [
-        '2026-10-21',
-        '14:00 UTC',
-        true,
-        'Out-of-cycle security release',
-        'PHP ships fixes for 8.2, 8.3, 8.4 and 8.5. End-of-life branches get nothing.',
+        'What an attacker needs',
+        'An ordinary HTTP POST to any PHP page. No login and no upload form.',
       ],
       [
-        '2026-10-21',
-        '+~15 min',
-        true,
-        'Weaponisation window',
-        'Sansec warned that diffing the patch could lead to mass exploitation within minutes. It later revised that to “less likely”.',
+        'Which sites',
+        'Any site that runs PHP, whatever it is built with. The impact is claimed from PHP 5.4 on. Leaked footage reportedly showed it working on WordPress, Drupal, Joomla, Magento, Laravel, Symfony, MediaWiki, phpBB and WHMCS.',
       ],
       [
-        '2026-10-22',
-        'original date',
-        false,
-        'Planned disclosure',
-        'The coordinated disclosure date the leak jumped ahead of. Cloudflare had already reported attack traffic against its customers on 10-21.',
-      ],
-      [
-        '2026-10-23',
-        'follow-up',
-        false,
-        'Third CVE noted',
-        'PHP flags CVE-2026-115560, a narrower upload-progress bug the 10-21 releases still have. It only matters when a session is written and read with different <code>session.serialize_handler</code> settings. Fixed on 2026-11-19.',
-      ],
-      [
-        '2026-10-26',
-        'CISA KEV',
-        true,
-        'Confirmed exploited',
-        'CISA adds both CVEs to the Known Exploited Vulnerabilities catalog.',
-      ],
-      [
-        '2026-11-19',
-        'regular release',
-        true,
-        'Follow-up fixes',
-        'PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 fix CVE-2026-129481, an incomplete fix for CVE-2026-109619 on 8.3 and later, and CVE-2026-115560. On 8.5, CVE-2026-129182 closes more ways the stale backtrace survives shutdown. PHP 8.6.0 ships the same day with all of them.',
+        'Which setups',
+        'PHP’s advisories confirm code execution on Apache mod_php. On PHP-FPM it was shown for CVE-2026-109619, through the session path. CVE-2026-109618 is rated susceptible there from source analysis.',
       ],
     ],
 
-    nmMx: 'Blast radius',
-    mxH: 'Who gets a patch, and who doesn’t.',
-    mxLead:
-      'PHP fixed only the supported branches. Older ones get no official release; upgrading is the way out.',
-    mxHead: ['PHP branch', 'Fixed in', 'Action'],
-    mx: [
-      ['8.6', 'ok', '8.6.0', 'Released 2026-11-19 with every fix'],
-      ['8.5', 'ok', '8.5.13', 'Update to 8.5.13+ (8.5.12 fixed the original two)'],
-      ['8.4', 'ok', '8.4.28', 'Update to 8.4.28+ (8.4.27 fixed the original two)'],
-      ['8.3', 'ok', '8.3.37', 'Update to 8.3.37+ (8.3.36 fixed the original two)'],
-      ['8.2', 'ok', '8.2.36', 'Update to 8.2.36+; 8.2 is EOL on 2026-12-31'],
-      ['8.1', 'eol', 'No release (EOL)', 'Vendor backport if you have one, then 8.3+'],
-      ['8.0 / 7.x / 5.x', 'eol', 'No release (EOL)', 'Vendor backport if you have one, then 8.3+'],
+    fixH: 'What to do',
+    fixSteps: [
+      [
+        'Update PHP',
+        'Go straight to 8.5.13, 8.4.28, 8.3.37, 8.2.36 or 8.6.0, or a later release, or to your distribution’s <a href="#packages-en">fixed package</a>. This is the only real cure.',
+      ],
+      [
+        'Restart and confirm',
+        'Restart PHP-FPM or the web server, then confirm the running version with <code>php -v</code>.',
+      ],
+      [
+        'Check every host',
+        'Include containers, old virtual machines and the server nobody remembers.',
+      ],
+      [
+        'Look for a break-in',
+        'Updating does not remove someone who is already inside. Look for the web process starting a shell, unfamiliar child processes and new files in web directories.',
+      ],
     ],
-    dxLead:
-      'Distro packages backport the fix, so their version numbers won’t match upstream. Fixed packages as of 2026-12-14, including the 2026-11-19 follow-up:',
-    dxHead: ['OS / image', 'Fixed package', 'Note'],
-    dx: [
-      ['Debian 13 trixie', 'ok', 'php8.4 8.4.28-1~deb13u1', 'DSA-6641-1'],
-      ['Debian 12 bookworm', 'ok', 'php8.2 8.2.36-1~deb12u1', 'DLA-4916-1'],
-      ['Ubuntu 26.10', 'ok', 'php8.5 8.5.9-0ubuntu2.2', 'USN-9185-1'],
-      ['Ubuntu 26.04', 'ok', 'php8.5 8.5.4-0ubuntu1.6', 'USN-9185-1'],
-      ['Ubuntu 24.04', 'ok', 'php8.3 8.3.6-0ubuntu0.24.04.14', 'USN-9185-1'],
-      ['Ubuntu 22.04', 'ok', 'php8.1 8.1.2-1ubuntu2.29', 'USN-9185-1'],
-      ['Ubuntu 20.04 ESM', 'ok', 'php7.4 7.4.3-4ubuntu2.29+esm6', 'Ubuntu Pro required'],
-      ['AlmaLinux 8 / 9 / 10', 'ok', 'all php streams', 'Fixed 2026-10-21, incl. retired streams'],
+    waitH: 'If you cannot update yet',
+    waitLead: 'Each of these is partial. Use them to buy time, then update.',
+    waitHead: ['Measure', 'What it covers'],
+    waitRows: [
       [
-        'RHEL 8 / 9 / 10',
-        'ok',
-        'all php streams',
-        'RHSB-2026-013; follow-up for 9 / 10 shipped 2026-11-20 to 11-24',
+        'Filter multipart POST',
+        'Block or tightly restrict <code>multipart/form-data</code> POSTs at your WAF or CDN. Attackers were already reworking payloads to get past WAF rules. Keep the filter on until you have confirmed the update.',
       ],
       [
-        'Alpine 3.24 / edge',
-        'ok',
-        'php83 8.3.37 · php84 8.4.28 · php85 8.5.13',
-        'Includes the follow-up',
+        '<code>session.<wbr>upload_progress.<wbr>enabled=0</code>',
+        'Blocks the known path for CVE-2026-109619, not CVE-2026-109618. Set it in php.ini or the FPM pool, not with <code>ini_set()</code>, and restart the workers.',
       ],
       [
-        'Alpine 3.22 / 3.23',
-        'eol',
-        'php83 8.3.36 · php84 8.4.27',
-        'Original two only; CVE-2026-129481 not listed yet',
+        '<code>fatal_error_<wbr>backtraces=0</code>',
+        'PHP 8.5 only. Removes the starting point of the confirmed code-execution path for CVE-2026-109619, but does not cover other request-owned state. Set it in php.ini or the FPM pool, not per request, and restart every worker.',
+      ],
+      [
+        '<code>memory_limit<wbr>=-1</code>',
+        'For CVE-2026-109618. Enforce it in the administrator’s settings, restart every worker, and check that no pool, directory or app setting restores a limit. PHP itself calls this incomplete: a failed underlying allocation can still hit the bug. Keep <code>post_max_size</code> conservative while it is on.',
+      ],
+    ],
+    mythH: 'What does not help',
+    myths: [
+      '<code>disable_functions</code>. The bug is in PHP’s own memory handling, so blocking <code>system()</code> changes nothing.',
+      'Removing upload forms. Any PHP page can receive the request.',
+      'A content security policy. It protects browsers, not the server.',
+    ],
+
+    packagesH: 'Fixed distribution packages',
+    packagesLead:
+      'Distributions put the fix into the version they already ship, so the numbers do not match PHP’s own. These packages include the 2026-11-19 follow-up unless noted. As of 2026-12-14.',
+    packagesHead: ['System', 'Fixed package'],
+    packages: [
+      ['Debian 13 trixie', ['php8.4 8.4.28-1~deb13u1'], 'DSA-6641-1'],
+      ['Debian 12 bookworm', ['php8.2 8.2.36-1~deb12u1'], 'DLA-4916-1'],
+      ['Ubuntu 26.10', ['php8.5 8.5.9-0ubuntu2.2'], 'USN-9185-1'],
+      ['Ubuntu 26.04', ['php8.5 8.5.4-0ubuntu1.6'], 'USN-9185-1'],
+      ['Ubuntu 24.04', ['php8.3 8.3.6-0ubuntu0.24.04.14'], 'USN-9185-1'],
+      ['Ubuntu 22.04', ['php8.1 8.1.2-1ubuntu2.29'], 'USN-9185-1'],
+      ['Ubuntu 20.04 ESM', ['php7.4 7.4.3-4ubuntu2.29+esm6'], 'Needs Ubuntu Pro'],
+      ['AlmaLinux 8, 9, 10', ['All php streams'], 'Fixed on 2026-10-21, including retired streams'],
+      [
+        'RHEL 8, 9, 10',
+        ['All php streams'],
+        'RHSB-2026-013. The follow-up for 9 and 10 shipped from 2026-11-20 to 2026-11-24',
+      ],
+      ['Alpine 3.24, edge', ['php83 8.3.37', 'php84 8.4.28', 'php85 8.5.13'], ''],
+      [
+        'Alpine 3.22, 3.23',
+        ['php83 8.3.36', 'php84 8.4.27'],
+        '<strong>First fix only.</strong> CVE-2026-129481 was not listed yet',
       ],
       [
         'Docker php images',
-        'ok',
-        '8.6.0 · 8.5.13 · 8.4.28 · 8.3.37 · 8.2.36',
-        'Re-pull and rebuild your images',
-      ],
-    ],
-    mxTargetsLead: 'Reportedly demonstrated against, among others:',
-    targets: [
-      'WordPress',
-      'Drupal',
-      'Joomla',
-      'Magento',
-      'Laravel',
-      'Symfony',
-      'MediaWiki',
-      'phpBB',
-      'WHMCS',
-    ],
-
-    nmDef: 'Defense',
-    defH: 'Patch, filter, upgrade. In that order.',
-    defLead:
-      'Perfect detection is hard; removing the precondition is stronger. The priority is simple: get onto a patched version. Everything else buys time until you do.',
-    mythX: '✕ Myth',
-    mythP:
-      '<b>“Disable system() or use a WAF and you’re fine.”</b> Not here. This is a memory-safety bug in PHP’s core, so <code>disable_functions</code> is irrelevant, and CSP is for client-side (XSS), not a server-side core RCE. A WAF filter helps for hours; the patch is the fix.',
-    def: [
-      [
-        '01',
-        'Patch to a fixed release',
-        'Primary',
-        'Update to 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 or later, or 8.6.0 (or your distro’s fixed package), restart PHP-FPM / the web server, and confirm with <code>php -v</code>. This is the only real cure.',
-        true,
-      ],
-      [
-        '02',
-        'Filter multipart POST at the edge',
-        '',
-        'Until patched, block or heavily restrict <code>multipart/form-data</code> POSTs at a WAF / Cloudflare. Emergency rules exist as a stopgap, not a replacement for patching.',
-        false,
-      ],
-      [
-        '03',
-        'Disable upload-progress tracking',
-        '',
-        'Set <code>session.upload_progress.enabled=0</code> in php.ini or the FPM pool (not <code>ini_set()</code>) and restart the workers. Partial only: it blocks the known path for CVE-2026-109619, not CVE-2026-109618.',
-        false,
-      ],
-      [
-        '04',
-        'PHP 8.5: turn off fatal error backtraces',
-        '',
-        'Only if you cannot update yet. Set <code>fatal_error_backtraces=0</code> in php.ini or the FPM pool (not per request) and restart every worker. This removes the producer in the confirmed CVE-2026-109619 RCE path. Partial only: it does not cover other request-owned state.',
-        false,
-      ],
-      [
-        '05',
-        'Remove the per-request memory limit',
-        '',
-        'Only if you cannot update yet. Set and enforce <code>memory_limit=-1</code> administratively for CVE-2026-109618, restart every worker, and check that no pool, directory or app setting restores a finite limit. PHP itself calls this incomplete: a failed underlying allocation can still hit the bug. Keep <code>post_max_size</code> conservative while it is on.',
-        false,
-      ],
-      [
-        '06',
-        'Upgrade anything end-of-life',
-        '',
-        '8.1, 8.0, 7.x and 5.x get no official release. Take a vendor backport if you have one, then upgrade to 8.3+.',
-        false,
-      ],
-      [
-        '07',
-        'Watch for post-exploitation',
-        '',
-        'Alert on the web process spawning a shell, unfamiliar child processes, or new files in web dirs. Right after the patch is public is when scanning spikes.',
-        false,
-      ],
-      [
-        '08',
-        'Verify, don’t assume',
-        '',
-        'Confirm the running PHP version on every host: containers, legacy VMs, that one forgotten box. Fleets fail where a single unpatched server hides.',
-        false,
+        ['8.6.0', '8.5.13', '8.4.28', '8.3.37', '8.2.36'],
+        'Pull again and rebuild your own images',
       ],
     ],
 
-    footLead:
-      '<b>php2shell-anatomy</b> is an awareness page explaining a fresh PHP zero-day (CVE-2026-109618 / CVE-2026-109619) so people patch in time. Built for defenders.',
-    footDisc:
-      'No exploit code, payloads or reproduction steps are included, by design. Technical claims are drawn from PHP’s advisories, CISA, distro security trackers and public reporting, last checked 2026-12-14. Verify against php.net and your vendor before acting.',
+    flawsH: 'What is wrong in PHP',
+    flawsLead:
+      'php2shell is two separate memory-safety bugs. The 2026-11-19 releases closed three related flaws. This is a summary of PHP’s advisories. It leaves out exploit code, payloads and reproduction steps on purpose.',
+    flawsHead: ['Flaw', 'What happens'],
+    flaws: [
+      [
+        'CVE-2026-109618',
+        'PHP runs out of memory and gives up while the memory for a request is only half set up. The cleanup that follows then touches the broken memory.',
+      ],
+      [
+        'CVE-2026-109619',
+        'A long-lived worker keeps pointing at memory that an earlier failed request already freed, and uses it again. The route shown was upload-progress tracking, <code>session.upload_progress</code>, which has been on by default since PHP 5.4.',
+      ],
+      ['CVE-2026-129481', 'The first fix for CVE-2026-109619 was incomplete on 8.3 and later.'],
+      ['CVE-2026-129182', 'On 8.5, a stale backtrace could survive shutdown in more ways.'],
+      [
+        'CVE-2026-115560',
+        'A narrower upload-progress bug. It only matters when a session is written and read with different <code>session.serialize_handler</code> settings.',
+      ],
+    ],
+    afterH: 'What an attacker gets',
+    after: [
+      'Commands run with the web server’s permissions. That is enough to read the application’s source, configuration, database passwords and API keys, and to copy out customer records.',
+      'With those credentials an attacker can move on to the database and internal services, leave a backdoor, or stage ransomware. Little of this looks like an attack in the application log.',
+    ],
+
+    timelineH: 'Timeline',
+    timelineHead: ['Date', 'Event'],
+    timeline: [
+      [
+        '2026-10-20',
+        'Details leak about two days early. PHP issues an advance notice and CERT-EU publishes Security Advisory 2026-018.',
+      ],
+      [
+        '2026-10-21',
+        'PHP releases 8.5.12, 8.4.27, 8.3.36 and 8.2.35 out of cycle at 14:00 UTC. Cloudflare reports attack traffic against its customers the same day. Sansec warns that mass exploitation could start within minutes of the patch, and later revises that to “less likely”.',
+      ],
+      ['2026-10-22', 'The date originally planned for disclosure.'],
+      ['2026-10-23', 'PHP announces CVE-2026-115560, which the 2026-10-21 releases still had.'],
+      ['2026-10-26', 'CISA lists both original CVEs as exploited.'],
+      [
+        '2026-11-19',
+        'PHP releases 8.5.13, 8.4.28, 8.3.37 and 8.2.36 with the follow-up fixes, and 8.6.0 with all of them.',
+      ],
+    ],
+    postSummary: 'Japan’s prime minister also asked site owners to prepare for the 2026-10-21 fix',
+    post: 'An urgent request for tonight.<br><br>PHP’s security team has issued an advisory about two critical vulnerabilities in PHP, which is used by a great many websites.<br><br>Please check whether your public sites use PHP, and prepare to apply the fix released tonight at 23:00 JST as quickly as possible.<br><br>If applying it promptly is difficult, temporarily taking the site offline is one effective way to reduce risk.<br><br>Our national cyber office is posting related information on its X account too, so please refer to that as well.',
+    postBy:
+      'Prime Minister Sanae Takaichi (@takaichi_sanae) on X, posted shortly before 22:00 JST on 2026-10-21. English translation of the Japanese original.',
+    postLink: 'Original post on X',
+
+    sourcesH: 'Sources',
+    sourcesLead:
+      'Last checked 2026-12-14. Releases after that date are not covered, so confirm with php.net and your OS vendor before you act.',
   },
 
   ja: {
-    _label: 'EN',
-    badge: 'ゼロデイ · 注意喚起',
-    crit: 'CVSS v4.0 9.2 · 緊急',
-    h1: 'ただのPOSTで、<br>PHPは<span class="g">奪われる</span>。',
-    sub: 'アップロード欄も、ログインも要らない。PHP公式アドバイザリによれば、普通のHTTPリクエストからの未認証コード実行が <span class="hot">Apache mod_php</span> で実証済み。PHP-FPM では CVE-2026-109619 のセッション経路で実証され、CVE-2026-109618 もソース解析上は影響を受けるとされる。それが php2shell。手遅れになる前にパッチを当ててほしくて、このページを作った。',
-    statusHead: 'パッチ状況 · 2026-10-21 修正 · CISA KEV 2026-10-26 · 追加修正 2026-11-19',
-    stats: [
-      ['9.2', 'CVSS v4.0', ''],
-      ['未認証', 'ログイン不要', ''],
-      ['PHP 5.4+', '影響主張', 'cool'],
-      ['KEV', 'CISA: 実際に悪用', 'cool'],
-    ],
-    preBig: 'パッチまで T− {t}',
-    preNote:
-      'PHPは <b>2026-10-21 14:00 UTC</b> に 8.2 / 8.3 / 8.4 / 8.5 向けの緊急リリースを出す。更新準備は今のうちに。パッチ公開から武器化までの猶予はごく短いと見られている。',
-    postBig: 'パッチ公開済み · 今すぐ更新を',
-    postNote:
-      '修正版は 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35(2026-10-21)。CISAは 2026-10-26 に両CVEを <b>Known Exploited Vulnerabilities</b> カタログに追加した。実際に悪用されている。2026-11-19 の <b>8.5.13 / 8.4.28 / 8.3.37 / 8.2.36</b>(と 8.6.0)は CVE-2026-109619 の修正漏れを塞いでいるので、最初からこちらへ。',
-    liveTag: 'live',
+    switchTo: 'English',
+    frozen: '2026-12-14 時点の情報です。このページの更新は終了しました。',
+    title: 'php2shell: 影響を受けるPHPと修正版',
+    description:
+      'php2shell(CVE-2026-109618、CVE-2026-109619)の影響を受けるPHPのバージョン、修正版と各ディストリビューションの修正パッケージ、すぐに更新できない場合の対処をまとめました。2026-12-14 時点。',
+    h1: 'php2shell: <span class="nb">あなたのPHPは</span><span class="nb">大丈夫？</span>',
+    summary:
+      'PHP本体に2件の重大な脆弱性(CVE-2026-109618、CVE-2026-109619)が見つかりました。ログインなしで、Webサーバー上で任意のコードを実行されるおそれがあります。修正版は 2026-10-21 に、修正漏れを塞いだ版は 2026-11-19 に公開されています。',
 
-    lineageK: '系譜',
-    lineage: [
-      ['Heartbleed', '2014'],
-      ['Shellshock', '2014'],
-      ['Log4Shell', '2021'],
-      ['php2shell', '2026'],
-    ],
-
-    pmKicker: '投稿の引用',
-    pmTitle: '首相まで「今夜パッチ当てて」と言ってくる脆弱性。',
-    pmBody:
-      '皆様に、今夜に対応して頂きたい大至急のお願いです。<br><br>多くのウェブサイトで使用されているPHPに関し、PHPのセキュリティチームが、重大な2件の脆弱性に関する注意喚起を行っています。<br><br>公開しているウェブサイトでPHPを使用しているか確認し、今夜、10月21日午後11時（日本時間）に公開される修正パッチについて、可及的速やかに適用できるよう準備をお願いします。<br><br>修正パッチを速やかに適用することが困難な場合は、例えばウェブサイト等を一時的に停止させることも、リスクを低減させるための有効策の一つと考えられます。<br><br>国家サイバー統括室のXアカウントでも関係する情報を発信していますので、そちらも参考にして下さい。',
-    pmAttrib:
-      '高市早苗首相(@takaichi_sanae)のX投稿より引用。2026年10月21日 22時前(日本時間)の投稿。',
-    pmViewOn: 'Xの元投稿',
-    pmQuip:
-      '政府のトップにメンテ時刻を告知される脆弱性。「昼メシのあとで」はもう通用しない。<b>日本時間 今夜23:00 = 14:00 UTC</b>、このページ上部と同じ時計だ。',
-
-    nmWhy: 'なぜ桁違いか',
-    whyH: '「うちは関係ない」が通じない。',
-    whyLead:
-      '普通のWebシェルは「脆弱なアプリに1ファイル置かれる」話。php2shell は違う。穴は <b>PHPそのもの(コア)</b> にあるとされ、特別な機能も危険な設定も要らない。PHPで動くサイトは原則みんな射程に入る。',
-    why: [
-      [
-        '01 · コアの穴',
-        'プラグインでなく、PHP本体',
-        'WordPressプラグインや特定フレームワークの不具合ではない。PHPインタプリタ側の問題とされ、<b>何で作られたサイトかを問わない</b>。',
+    checkLabel: 'PHPのバージョン',
+    checkButton: '確認',
+    checkHint: '<code>php -v</code> で表示される番号を入力してください(例: 8.3.6)。',
+    results: {
+      fixed: ['PHP {v} はすべて修正済みです。', 'php2shell のための更新は不要です。'],
+      partial: [
+        'PHP {v} に入っているのは最初の修正だけです。',
+        '{t} 以降に更新してください。CVE-2026-109619 の最初の修正には漏れがありました。',
       ],
-      [
-        '02 · デフォルト有効',
-        '特別な設定は要らない',
-        'CVE-2026-109619 で実証された経路 <code>session.upload_progress</code> は <b>PHP 5.4以降デフォルトで有効</b>。危険な設定をしていなくても成立しうる。',
+      partial82: [
+        'PHP {v} で直っているのは最初の2件だけです。',
+        'CVE-2026-115560 も修正された {t} 以降に更新してください。',
       ],
-      [
-        '03 · 未認証',
-        'ログインもアップロード欄も不要',
-        'アップロード機能が無いサイトでも、<b>任意のPHPエンドポイントへのPOST</b>で届きうる。「アップロードを塞いだ」では守れない。',
-      ],
-      [
-        '04 · エコシステム全域',
-        '主要CMS/FWで実証',
-        'リーク動画では WordPress・Drupal・Joomla・Magento・Laravel・Symfony・MediaWiki・phpBB・WHMCS での動作が示されたと報じられている。',
-      ],
-    ],
-
-    nmHow: '仕組み',
-    howH: '平たく言うと。手順は出さない。',
-    howLead:
-      '深刻さを理解するのに攻撃手順は要らない。防御側に役立つ範囲で、武器を渡さずに「形」だけ示す。',
-    howCaution:
-      '以下の仕組みは高レベルの説明で、PHP公式のアドバイザリ(GHSA-w8hw-w9fx-j79w / GHSA-6wmf-4rv5-p3rp)に基づく。2件は別々のバグ。再現手順は一切載せていない。',
-    how: [
-      [
-        '届く経路',
-        '普通のリクエスト、デフォルト設定',
-        'ログインも特別な機能も要らない。CVE-2026-109619 で実証された経路は、デフォルト有効の組み込み機能「アップロード進捗追跡」。だから普通のPOSTでも届きうる。',
-        'entry',
-      ],
-      [
-        'バグの種類',
-        'メモリ安全性の不具合が2件',
-        'CVE-2026-109618: リクエスト用メモリの準備が途中のままメモリ不足(OOM)で処理が打ち切られ、終了処理が壊れたメモリに触れる。CVE-2026-109619: 常駐ワーカーが、前の失敗したリクエストで解放済みのメモリを指す内部状態を持ち越して使う(use-after-free)。どちらも攻撃者のコード実行へ誘導されうる。',
-        'defect',
-      ],
-      [
-        '行き着く先',
-        'Webユーザ権限でのコード実行',
-        '最終的に到達するのはリモートコード実行。PHP/Webプロセスの権限でコマンドが走り、そこから機密やDB認証情報の窃取、内部への横移動、恒久的なシェル設置へ。',
-        'impact',
-      ],
-    ],
-
-    nmSeq: '攻撃シーケンス',
-    seqH: '侵入は、こうして進む。',
-    seqLead:
-      '攻撃者の側から見れば、ただの手順だ。彼らが通る段階と、その各段であなたが何を失うのかを見てほしい。手順書ではなく、結末の話。',
-    seqDamage: '失うもの',
-    attackSeq: [
-      [
-        '偵察',
-        '狙われるのは「あなた」ではない。スキャナに拾われる。',
-        '攻撃者は脆弱なPHP帯のサーバーをインターネット全体で一斉スキャンする。誰かに選ばれたのではなく、あなたのアドレスが条件に一致しただけ。',
-        'ネット規模で自動的に標的化される。',
-      ],
-      [
-        '侵入',
-        'ごく普通のリクエスト1発、警報は鳴らない',
-        '正常に見えるPOSTがコアの穴に届く。ログインもアップロード欄も不要で、アプリのログに「攻撃らしさ」はほとんど残らない。',
-        'Webユーザ権限でサーバー上にコードが走る。',
-      ],
-      [
-        '掌握',
-        'サーバーは、彼らの命令を聞くようになる',
-        'コード実行を得た時点で、箱は攻撃者に応答する。アプリのソース、設定、環境変数が読まれる。',
-        'ソース・設定・機密が露出。',
-      ],
-      [
-        '略奪',
-        '秘密が、そのまま持ち出される',
-        'DB認証情報、APIキー、セッション秘密、顧客データが収集され、ひそかに外部へ送られる。',
-        '情報漏洩。認証情報の窃取。',
-      ],
-      [
-        '横展開',
-        '被害は、内側へ広がる',
-        '盗んだ認証情報と内部到達性で、DBや内部サービス、隣のホストへ移動する。通信は通常のWebリクエストに偽装される。',
-        '被害がWebサーバーの外へ拡大。',
-      ],
-      [
-        '居座り',
-        'パッチを当てても、居座られる',
-        '隠しバックドアが残され、ランサムウェアが仕込まれることもある。穴を塞いでも、既に入った者は追い出せない。',
-        '潜伏・身代金・サービス停止。',
-      ],
-    ],
-
-    seqPlay: '攻撃を再生',
-    seqReplay: 'もう一度',
-    seqThreat: '脅威度',
-    seqIllus: '説明用の再現 · 実データではない',
-    seqNodes: {
-      attacker: '攻撃者',
-      edge: 'エッジ / WAF',
-      web: 'あなたのPHPサーバー',
-      db: 'データベース',
-      internal: '内部ネットワーク',
-    },
-    attackTerm: [
-      [
-        '$ 0.0.0.0/0 を一斉スキャン :80,443',
-        '[+] PHPホスト N,NNN,NNN 台を特定',
-        '[>] target.example.com → PHP 8.3 ・範囲内',
-      ],
-      [
-        '[*] ごく普通の POST を /any.php へ',
-        '[+] 200 OK ・認証なし・アプリのログに残らず',
-        '[+] www-data 権限でコード実行',
-      ],
-      ['$ id → uid=33(www-data)', '$ cat config.php', '[+] DB_PASS・APIキーを取得'],
-      [
-        '[*] users テーブルを吸い出し …',
-        '[+] NNN,NNN 件を外部送信',
-        '[+] 有効なAPIキー NN 本を奪取',
-      ],
-      ['$ mysql -h db-internal …', '[+] 10.0.0.0/24 へ横移動', '[+] 内部ホスト N 台に到達'],
-      ['[*] バックドアを設置 …', '[+] 永続化を確立', '[!] ランサムウェアを配置'],
-    ],
-
-    nmExp: '露出チェック',
-    expH: 'あなたは露出している？',
-    expLead:
-      '状況を選ぶと、ざっくりの方向付けが出る(スキャンではない)。迷ったら「露出している」前提でパッチを。',
-    expQ1: 'PHPのブランチ',
-    expQ2: 'WAF/Cloudflareで multipart POST を制限している？',
-    verOpts: [
-      ['8.6', '8.6'],
-      ['8.5', '8.5'],
-      ['8.4', '8.4'],
-      ['8.3', '8.3'],
-      ['8.2', '8.2'],
-      ['8.1以前', 'eol'],
-      ['不明', 'unknown'],
-    ],
-    wafOpts: [
-      ['はい', 'yes'],
-      ['いいえ', 'no'],
-      ['不明', 'unknown'],
-    ],
-    levelLabels: { crit: '緊急', high: '高', guard: '遮蔽' },
-    verdicts: {
+      affected: ['PHP {v} は影響を受けます。', '{t} 以降に更新してください。'],
       eol: [
-        'crit',
-        '緊急。しかもパッチは来ない。',
-        'あなたのブランチはEOL。PHP公式の修正は 8.2〜8.5 のみ(8.6 は修正込みで出た)。一部ベンダー(Ubuntu ESM、AlmaLinux、商用LTS)がバックポートしているが応急処置で、WAFルールも時間稼ぎにしかならない。',
-        'ベンダーの修正パッケージがあれば入れ、8.3+ へ上げる(8.2 は 2026-12-31 にEOL)。',
+        'PHP {v} はサポートが終了しており、PHP公式の修正版はありません。',
+        'OSベンダーの修正パッケージがあれば適用し、そのうえで 8.3 以降へ移行してください。',
       ],
-      supportedPre: [
-        'high',
-        '高。出た瞬間に当てる。',
-        'あなたのブランチ(PHP {v})は 2026-10-21 14:00 UTC に修正が出る。適用まで露出は続く。暫定フィルタは助けになるが治療ではない。',
-        '更新を今から準備。リリースされた瞬間に適用を。それまでは multipart POST をエッジで制限し、<code>session.upload_progress</code> を無効化。',
+      vendor: [
+        'この PHP {v} はOSのパッケージなので、番号だけでは判断できません。',
+        'パッケージのバージョン全体を、下の<a href="#packages-ja">修正パッケージの表</a>と見比べてください。',
       ],
-      supportedPost: [
-        'high',
-        '高。修正は出た。直ちに適用を。',
-        'あなたのブランチ(PHP {v})は 2026-10-21 から修正版があり、2026-11-19 に追加修正も出た。CISAは両CVEを実際に悪用されたものとして登録済み。未適用のサーバーは現役の標的。',
-        '最新の {v}.x(またはディストリの修正パッケージ)へ今すぐ更新し、PHP-FPM / Webサーバーを再起動して稼働版を確認。検証が済むまでエッジのフィルタは維持を。',
+      needsPatch: [
+        '末尾の番号まで入力してください。',
+        'PHP {v} では、{t} 以降ならすべて修正済みです。',
       ],
-      guardPre: [
-        'guard',
-        '一部は遮蔽。だが治すのはパッチ。',
-        'multipart POST のエッジ制限は初期の試行を鈍らせ、時間を稼げる。ただしパッチの<b>代わりにはならない</b>。フィルタは回避される。',
-        'フィルタは維持しつつ、14:00 UTC のリリースを出たらすぐ適用。適用後に版を検証。',
+      prerelease: ['正式リリース前の版の情報はありません。', '{t} 以降に更新してください。'],
+      newer: [
+        'PHP {v} の情報はありません。',
+        'このページが扱うのは、2026-12-14 時点の PHP 8.6 までです。php.net で確認してください。',
       ],
-      guardPost: [
-        'guard',
-        '遮蔽あり。だが仕上げを。',
-        'エッジのフィルタは有効だが、本当の修正は 2026-10-21 に出た。攻撃者はWAFルールを避けるようペイロードを作り替えていた。コアRCEにWAF頼みは負ける賭け。',
-        '公式パッチを今すぐ適用し、稼働PHP版を検証。フィルタは多層防御として残す。',
-      ],
-      unknown: [
-        'high',
-        '確証が持てないなら露出扱い',
-        '版も防御も不明なら最悪を想定。主張されている範囲のデフォルト構成は、特別な条件なしで届きうるとされる。',
-        'まず PHP の版を確認(<code>php -v</code> / ホスト管理画面)。その上で上のサポート対象／EOLの手順へ。確証を待たない。',
+      unreadable: [
+        'バージョン番号を読み取れませんでした。',
+        '8.3.6 のように、数字をドットで区切って入力してください。',
       ],
     },
+    vendorNote:
+      'Linuxディストリビューションが配布するPHPは、番号が古くても修正済みのことがあります。<a href="#packages-ja">パッケージの表</a>で確認してください。',
 
-    nmTl: '時間との競走',
-    tlH: '早くリーク、遅れて修正、速攻で悪用。',
-    tlLead:
-      'php2shell の怖さはバグだけじゃない。タイムラインだ。修正前に情報が出回り、ディスクロージャが短距離走になった。',
-    tl: [
+    versionsCaption: '影響を受けるPHPのバージョンと修正版',
+    versionsHead: [
+      'PHP',
+      '影響あり',
+      '最初の修正 <small>2026-10-21</small>',
+      '修正完了 <small>2026-11-19</small>',
+    ],
+    andOlder: '{v} <span class="nb">以前</span>',
+    neverAffected: '最初から修正済み',
+    noRelease:
+      'PHP公式の修正版はありません。ベンダーの修正パッケージがあれば適用し、そのうえで 8.3 以降へ移行してください。',
+    notes: { '8.2': '2026-12-31 サポート終了', eol: 'サポート終了' },
+    yours: '入力した版',
+
+    facts: [
+      ['深刻度', '緊急(CVSS v4.0 スコア 9.2)'],
+      [
+        '悪用の有無',
+        'あり。CISAが 2026-10-26 に、2件とも「悪用が確認された脆弱性」のカタログ(KEV)に追加しました。',
+      ],
+      [
+        '攻撃の条件',
+        'PHPのページに普通の HTTP POST を送るだけで届きます。ログインもアップロード欄も必要ありません。',
+      ],
+      [
+        '対象のサイト',
+        'PHPで動くサイトなら、何で作られているかは問いません。影響は PHP 5.4 以降とされています。流出した動画では WordPress、Drupal、Joomla、Magento、Laravel、Symfony、MediaWiki、phpBB、WHMCS で動作していたと報じられました。',
+      ],
+      [
+        '対象の構成',
+        'Apache mod_php では、コードを実行できることをPHP公式アドバイザリが確認しています。PHP-FPM では CVE-2026-109619 がセッション経由で実証されました。CVE-2026-109618 も、ソースコードの解析から影響を受けるとされています。',
+      ],
+    ],
+
+    fixH: '対策',
+    fixSteps: [
+      [
+        'PHPを更新する',
+        '8.5.13、8.4.28、8.3.37、8.2.36、8.6.0 のいずれか、またはそれ以降の版に直接更新します。ディストリビューションの<a href="#packages-ja">修正パッケージ</a>でもかまいません。根本的な対策はこれだけです。',
+      ],
+      [
+        '再起動して確認する',
+        'PHP-FPM またはWebサーバーを再起動し、動いているバージョンを <code>php -v</code> で確認します。',
+      ],
+      [
+        'すべてのホストを調べる',
+        'コンテナや古い仮想マシン、存在を忘れられているサーバーも見落とさないでください。',
+      ],
+      [
+        '侵入の跡を探す',
+        '更新しても、すでに入り込んだ攻撃者は追い出せません。Webのプロセスがシェルを起動していないか、見慣れない子プロセスやWebディレクトリの新しいファイルがないかを調べます。',
+      ],
+    ],
+    waitH: 'すぐに更新できない場合',
+    waitLead: 'どれも部分的な対策です。時間を稼ぐために使い、その間に更新してください。',
+    waitHead: ['対策', '効果と注意点'],
+    waitRows: [
+      [
+        'multipart POST の制限',
+        'WAFやCDNで <code>multipart/form-data</code> の POST を遮断するか、厳しく制限します。攻撃者はすでにWAFのルールをすり抜ける工夫を始めていました。更新を確認できるまでは制限を続けてください。',
+      ],
+      [
+        '<code>session.<wbr>upload_progress.<wbr>enabled=0</code>',
+        'CVE-2026-109619 の既知の経路を塞ぎます。CVE-2026-109618 には効きません。<code>ini_set()</code> ではなく php.ini か FPM のプール設定に書き、ワーカーを再起動します。',
+      ],
+      [
+        '<code>fatal_error_<wbr>backtraces=0</code>',
+        'PHP 8.5 専用です。CVE-2026-109619 でコード実行が確認された経路の起点をなくしますが、リクエストに属するほかの状態までは守れません。リクエストごとではなく php.ini か FPM のプール設定に書き、すべてのワーカーを再起動します。',
+      ],
+      [
+        '<code>memory_limit<wbr>=-1</code>',
+        'CVE-2026-109618 向けです。管理者側の設定で強制し、すべてのワーカーを再起動して、プールやディレクトリ、アプリの設定で上限が戻っていないことを確かめます。PHP自身も不完全な対策だとしています。その下のメモリ確保が失敗すれば、同じ不具合が起こりえます。設定中は <code>post_max_size</code> を控えめにしてください。',
+      ],
+    ],
+    mythH: '効果がない対策',
+    myths: [
+      '<code>disable_functions</code>。PHP本体のメモリ処理の不具合なので、<code>system()</code> を禁止しても防げません。',
+      'アップロード欄の撤去。どのPHPページでもリクエストは受け取れます。',
+      'CSP(コンテンツセキュリティポリシー)。ブラウザを守る仕組みで、サーバーは守れません。',
+    ],
+
+    packagesH: '各ディストリビューションの修正パッケージ',
+    packagesLead:
+      'ディストリビューションは、配布中の版に修正だけを取り込みます。そのため番号はPHP公式と一致しません。注記がないものは 2026-11-19 の追加修正も含みます。2026-12-14 時点の情報です。',
+    packagesHead: ['システム', '修正パッケージ'],
+    packages: [
+      ['Debian 13 trixie', ['php8.4 8.4.28-1~deb13u1'], 'DSA-6641-1'],
+      ['Debian 12 bookworm', ['php8.2 8.2.36-1~deb12u1'], 'DLA-4916-1'],
+      ['Ubuntu 26.10', ['php8.5 8.5.9-0ubuntu2.2'], 'USN-9185-1'],
+      ['Ubuntu 26.04', ['php8.5 8.5.4-0ubuntu1.6'], 'USN-9185-1'],
+      ['Ubuntu 24.04', ['php8.3 8.3.6-0ubuntu0.24.04.14'], 'USN-9185-1'],
+      ['Ubuntu 22.04', ['php8.1 8.1.2-1ubuntu2.29'], 'USN-9185-1'],
+      ['Ubuntu 20.04 ESM', ['php7.4 7.4.3-4ubuntu2.29+esm6'], 'Ubuntu Pro が必要'],
+      [
+        'AlmaLinux 8, 9, 10',
+        ['すべての php ストリーム'],
+        '2026-10-21 に修正。提供が終了したストリームも含む',
+      ],
+      [
+        'RHEL 8, 9, 10',
+        ['すべての php ストリーム'],
+        'RHSB-2026-013。9 と 10 の追加修正は 2026-11-20 から 2026-11-24 にかけて提供',
+      ],
+      ['Alpine 3.24, edge', ['php83 8.3.37', 'php84 8.4.28', 'php85 8.5.13'], ''],
+      [
+        'Alpine 3.22, 3.23',
+        ['php83 8.3.36', 'php84 8.4.27'],
+        '<strong>最初の修正のみ。</strong>CVE-2026-129481 はまだ掲載されていませんでした',
+      ],
+      [
+        'Docker の php イメージ',
+        ['8.6.0', '8.5.13', '8.4.28', '8.3.37', '8.2.36'],
+        '取得し直して、自分のイメージも再ビルドする',
+      ],
+    ],
+
+    flawsH: 'PHPの何が問題だったか',
+    flawsLead:
+      'php2shell は、メモリの扱いに関する別々の2件の不具合です。関連する別の3件も、2026-11-19 の版で修正されました。以下はPHP公式アドバイザリの要約です。攻撃コードや再現手順は、意図的に載せていません。',
+    flawsHead: ['脆弱性', '内容'],
+    flaws: [
+      [
+        'CVE-2026-109618',
+        'リクエスト用のメモリを準備している途中でメモリが足りなくなり、処理が打ち切られます。その後の終了処理が、壊れた状態のメモリに触れてしまいます。',
+      ],
+      [
+        'CVE-2026-109619',
+        '動き続けるワーカーが、前に失敗したリクエストで解放済みになったメモリを指したまま、それを再び使ってしまいます。実証に使われた経路は、アップロードの進捗を記録する <code>session.upload_progress</code> です。PHP 5.4 以降は標準で有効になっています。',
+      ],
+      ['CVE-2026-129481', '8.3 以降で、CVE-2026-109619 の最初の修正に漏れがありました。'],
+      [
+        'CVE-2026-129182',
+        '8.5 で、古いバックトレースが終了処理の後まで残る経路がほかにもありました。',
+      ],
+      [
+        'CVE-2026-115560',
+        'アップロードの進捗記録に関する、影響範囲の狭い不具合です。同じセッションを、異なる <code>session.serialize_handler</code> の設定で書き込み、読み出す場合だけ影響します。',
+      ],
+    ],
+    afterH: '攻撃されるとどうなるか',
+    after: [
+      'Webサーバーの権限でコマンドを実行されます。アプリケーションのソースコードや設定、データベースのパスワード、APIキーを読まれ、顧客情報を持ち出されるおそれがあります。',
+      '盗まれた認証情報は、データベースや社内サービスへの侵入に使われます。バックドアやランサムウェアを仕込まれることもあります。アプリケーションのログには、攻撃らしい記録がほとんど残りません。',
+    ],
+
+    timelineH: '経緯',
+    timelineHead: ['日付', 'できごと'],
+    timeline: [
       [
         '2026-10-20',
-        '約2日早く',
-        false,
-        '情報リーク',
-        '協調ディスクロージャの前に情報が流出。PHPが事前告知、CERT-EUが Security Advisory 2026-018 を公開。',
+        '公開予定の約2日前に情報が流出。PHPが事前告知を出し、CERT-EUが Security Advisory 2026-018 を公開。',
       ],
       [
         '2026-10-21',
-        '14:00 UTC',
-        true,
-        '緊急セキュリティリリース',
-        'PHPが 8.2・8.3・8.4・8.5 向けに修正を公開。EOLブランチには何も出ない。',
+        'PHPが 14:00 UTC(日本時間 23:00)に 8.5.12、8.4.27、8.3.36、8.2.35 を緊急リリース。同じ日にCloudflareが、顧客への攻撃通信を報告。Sansecは、修正の公開から数分で大規模な悪用が始まりうると警告し、のちに「可能性は低い」と改めた。',
       ],
-      [
-        '2026-10-21',
-        '+約15分',
-        true,
-        '武器化の窓',
-        'Sansecはパッチ差分から数分で大規模悪用が始まりうると警告した。のちに「可能性は低い」と修正した。',
-      ],
-      [
-        '2026-10-22',
-        '本来の予定日',
-        false,
-        '予定されていた公開日',
-        'リークが先回りした協調ディスクロージャ日。Cloudflareは 10-21 の時点で顧客への攻撃トラフィックを報告していた。',
-      ],
-      [
-        '2026-10-23',
-        '追補',
-        false,
-        '3件目のCVE',
-        'PHPが CVE-2026-115560 を告知。アップロード進捗まわりの狭い問題で、10-21 の修正版にも残る。影響するのは、同じセッションを異なる <code>session.serialize_handler</code> で書いて読む場合だけ。2026-11-19 に修正。',
-      ],
-      [
-        '2026-10-26',
-        'CISA KEV',
-        true,
-        '悪用を確認',
-        'CISAが両CVEを Known Exploited Vulnerabilities カタログに追加。',
-      ],
+      ['2026-10-22', '当初の公開予定日。'],
+      ['2026-10-23', 'PHPが CVE-2026-115560 を告知。2026-10-21 の修正版にも残っていた。'],
+      ['2026-10-26', 'CISAが、最初の2件を悪用が確認された脆弱性として登録。'],
       [
         '2026-11-19',
-        '定例リリース',
-        true,
-        '追加修正',
-        'PHP 8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 が、8.3 以降での CVE-2026-109619 の修正漏れ CVE-2026-129481 と CVE-2026-115560 を修正。8.5 では CVE-2026-129182 で、古いバックトレースが終了処理を生き延びる別の経路も塞いだ。同日に出た PHP 8.6.0 はすべて修正済み。',
+        'PHPが追加修正を入れた 8.5.13、8.4.28、8.3.37、8.2.36 と、すべて修正済みの 8.6.0 をリリース。',
       ],
     ],
+    postSummary: '2026-10-21 には、首相も修正版の適用準備を呼びかけた',
+    post: '皆様に、今夜に対応して頂きたい大至急のお願いです。<br><br>多くのウェブサイトで使用されているPHPに関し、PHPのセキュリティチームが、重大な2件の脆弱性に関する注意喚起を行っています。<br><br>公開しているウェブサイトでPHPを使用しているか確認し、今夜、10月21日午後11時（日本時間）に公開される修正パッチについて、可及的速やかに適用できるよう準備をお願いします。<br><br>修正パッチを速やかに適用することが困難な場合は、例えばウェブサイト等を一時的に停止させることも、リスクを低減させるための有効策の一つと考えられます。<br><br>国家サイバー統括室のXアカウントでも関係する情報を発信していますので、そちらも参考にして下さい。',
+    postBy:
+      '高市早苗首相(@takaichi_sanae)のXへの投稿。2026-10-21 の22時前(日本時間)に投稿されたもの。',
+    postLink: 'Xの元の投稿',
 
-    nmMx: '影響範囲',
-    mxH: 'パッチが来る版、来ない版。',
-    mxLead: 'PHP公式の修正はサポート中のブランチだけ。古いブランチは上げるしかない。',
-    mxHead: ['PHPブランチ', '修正版', '取るべき行動'],
-    mx: [
-      ['8.6', 'ok', '8.6.0', '2026-11-19 に全修正込みでリリース'],
-      ['8.5', 'ok', '8.5.13', '8.5.13 以降へ(元の2件は 8.5.12 で修正)'],
-      ['8.4', 'ok', '8.4.28', '8.4.28 以降へ(元の2件は 8.4.27 で修正)'],
-      ['8.3', 'ok', '8.3.37', '8.3.37 以降へ(元の2件は 8.3.36 で修正)'],
-      ['8.2', 'ok', '8.2.36', '8.2.36 以降へ。8.2 は 2026-12-31 にEOL'],
-      ['8.1', 'eol', '公式版なし(EOL)', 'ベンダーのバックポートがあれば適用、その上で 8.3+ へ'],
-      [
-        '8.0 / 7.x / 5.x',
-        'eol',
-        '公式版なし(EOL)',
-        'ベンダーのバックポートがあれば適用、その上で 8.3+ へ',
-      ],
-    ],
-    dxLead:
-      'ディストリは修正をバックポートするので、版番号は公式と一致しない。修正パッケージ(2026-12-14 時点、2026-11-19 の追加修正込み):',
-    dxHead: ['OS / イメージ', '修正パッケージ', '備考'],
-    dx: [
-      ['Debian 13 trixie', 'ok', 'php8.4 8.4.28-1~deb13u1', 'DSA-6641-1'],
-      ['Debian 12 bookworm', 'ok', 'php8.2 8.2.36-1~deb12u1', 'DLA-4916-1'],
-      ['Ubuntu 26.10', 'ok', 'php8.5 8.5.9-0ubuntu2.2', 'USN-9185-1'],
-      ['Ubuntu 26.04', 'ok', 'php8.5 8.5.4-0ubuntu1.6', 'USN-9185-1'],
-      ['Ubuntu 24.04', 'ok', 'php8.3 8.3.6-0ubuntu0.24.04.14', 'USN-9185-1'],
-      ['Ubuntu 22.04', 'ok', 'php8.1 8.1.2-1ubuntu2.29', 'USN-9185-1'],
-      ['Ubuntu 20.04 ESM', 'ok', 'php7.4 7.4.3-4ubuntu2.29+esm6', 'Ubuntu Pro が必要'],
-      [
-        'AlmaLinux 8 / 9 / 10',
-        'ok',
-        '全 php ストリーム',
-        '2026-10-21 修正。サポート終了ストリームも含む',
-      ],
-      [
-        'RHEL 8 / 9 / 10',
-        'ok',
-        '全 php ストリーム',
-        'RHSB-2026-013。9 / 10 の追加修正は 2026-11-20〜11-24 に提供',
-      ],
-      ['Alpine 3.24 / edge', 'ok', 'php83 8.3.37 · php84 8.4.28 · php85 8.5.13', '追加修正込み'],
-      [
-        'Alpine 3.22 / 3.23',
-        'eol',
-        'php83 8.3.36 · php84 8.4.27',
-        '元の2件のみ。CVE-2026-129481 は未掲載',
-      ],
-      [
-        'Docker php イメージ',
-        'ok',
-        '8.6.0 · 8.5.13 · 8.4.28 · 8.3.37 · 8.2.36',
-        'pull し直してイメージを再ビルド',
-      ],
-    ],
-    mxTargetsLead: 'とりわけ、以下などで実証されたと報じられている。',
-    targets: [
-      'WordPress',
-      'Drupal',
-      'Joomla',
-      'Magento',
-      'Laravel',
-      'Symfony',
-      'MediaWiki',
-      'phpBB',
-      'WHMCS',
-    ],
-
-    nmDef: '防御',
-    defH: '当てる、絞る、上げる。この順で。',
-    defLead:
-      '完璧な検知は難しい。前提を消すほうが強い。優先順位は単純。まずパッチ版へ。他は全部、それまでの時間稼ぎ。',
-    mythX: '✕ 誤解',
-    mythP:
-      '<b>「system() を止める／WAFを入れれば平気」</b>。ここでは違う。これはPHPコアのメモリ安全性バグなので <code>disable_functions</code> は無関係、CSPはクライアント側(XSS)向けでサーバー側のコアRCEには無力。WAFは数時間の時間稼ぎ。治すのはパッチ。',
-    def: [
-      [
-        '01',
-        '修正版へパッチ',
-        '最優先',
-        '8.5.13 / 8.4.28 / 8.3.37 / 8.2.36 以降か 8.6.0(またはディストリの修正パッケージ)へ更新し、PHP-FPM / Webサーバーを再起動して <code>php -v</code> で確認。唯一の本当の治療。',
-        true,
-      ],
-      [
-        '02',
-        'multipart POST をエッジで制限',
-        '',
-        'パッチ前は WAF/Cloudflare で <code>multipart/form-data</code> POST を遮断・強く制限。緊急ルールが暫定策として存在するが、パッチの代替ではない。',
-        false,
-      ],
-      [
-        '03',
-        'アップロード進捗追跡を無効化',
-        '',
-        'php.ini か FPM プールで <code>session.upload_progress.enabled=0</code>(<code>ini_set()</code> では効かない)にし、ワーカーを再起動。部分的な緩和で、CVE-2026-109619 の既知の経路は塞ぐが CVE-2026-109618 には効かない。',
-        false,
-      ],
-      [
-        '04',
-        'PHP 8.5: 致命的エラーのバックトレースを切る',
-        '',
-        'すぐ更新できない場合だけ。php.ini か FPM プールで <code>fatal_error_backtraces=0</code>(リクエスト単位の上書きではなく)にし、全ワーカーを再起動。CVE-2026-109619 で確認された RCE 経路の起点を取り除く。部分的な緩和で、他のリクエスト所有の状態はカバーしない。',
-        false,
-      ],
-      [
-        '05',
-        'リクエスト単位のメモリ上限を外す',
-        '',
-        'すぐ更新できない場合だけ。CVE-2026-109618 向けに <code>memory_limit=-1</code> を管理者設定で強制し、全ワーカーを再起動。プール・ディレクトリ・アプリの設定で有限の上限が戻っていないか確認する。PHP 自身が不完全な緩和と明言している。下層のメモリ確保が失敗すれば、まだバグに届く。有効にしている間は <code>post_max_size</code> を控えめに保つ。',
-        false,
-      ],
-      [
-        '06',
-        'EOL版は上げる',
-        '',
-        '8.1・8.0・7.x・5.x に公式リリースは出ない。ベンダーのバックポートがあれば入れ、8.3+ へ上げる。',
-        false,
-      ],
-      [
-        '07',
-        '侵入後の兆候を監視',
-        '',
-        'Webプロセスがシェルを起動、見慣れぬ子プロセス、Webディレクトリの新規ファイルにアラート。パッチ公開直後こそスキャンが急増する。',
-        false,
-      ],
-      [
-        '08',
-        '思い込まず、検証する',
-        '',
-        '全ホストで稼働PHP版を確認。コンテナ、旧VM、忘れられた1台。艦隊は、未適用の1台が隠れている所から破られる。',
-        false,
-      ],
-    ],
-
-    footLead:
-      '<b>php2shell-anatomy</b> は、新しいPHPのゼロデイ(CVE-2026-109618 / CVE-2026-109619)を手遅れになる前に塞いでもらうための注意喚起ページ。防御側のために作った。',
-    footDisc:
-      '攻撃コード・ペイロード・再現手順は意図的に一切含めていない。技術的記述は PHP公式アドバイザリ、CISA、各ディストリのセキュリティトラッカー、公開報道に基づく(最終確認 2026-12-14)。対応前に php.net と各ベンダーで確認を。',
+    sourcesH: '出典',
+    sourcesLead:
+      '最終確認日は 2026-12-14 です。それより後のリリースは反映していません。対応する前に、php.net とOSベンダーの情報を確認してください。',
   },
 };
+
+/** Wrap dates and CVE numbers so a line never breaks inside one. */
+export const nb = (html: string): string =>
+  html.replace(/CVE-\d+-\d+|\d{4}-\d{2}-\d{2}/g, '<span class="nb">$&</span>');
