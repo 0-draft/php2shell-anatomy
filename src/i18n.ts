@@ -276,7 +276,7 @@ export const content: Record<Lang, Copy> = {
       ],
       [
         '<code>session.<wbr>upload_progress.<wbr>enabled=0</code>',
-        'Blocks the known path for CVE-2026-109619, not CVE-2026-109618. Set it in php.ini or the FPM pool, not with <code>ini_set()</code>, and restart the workers.',
+        'Blocks the known path for CVE-2026-109619. It does nothing for CVE-2026-109618 or for CVE-2026-129481, the path the first fix missed. Set it in php.ini or the FPM pool, not with <code>ini_set()</code>, and restart the workers.',
       ],
       [
         '<code>fatal_error_<wbr>backtraces=0</code>',
@@ -493,7 +493,7 @@ export const content: Record<Lang, Copy> = {
       ],
       [
         '<code>session.<wbr>upload_progress.<wbr>enabled=0</code>',
-        'CVE-2026-109619 の既知の経路を塞ぎます。CVE-2026-109618 には効きません。<code>ini_set()</code> ではなく php.ini か FPM のプール設定に書き、ワーカーを再起動します。',
+        'CVE-2026-109619 の既知の経路を塞ぎます。CVE-2026-109618 と、最初の修正で漏れた CVE-2026-129481 には効きません。<code>ini_set()</code> ではなく php.ini か FPM のプール設定に書き、ワーカーを再起動します。',
       ],
       [
         '<code>fatal_error_<wbr>backtraces=0</code>',
