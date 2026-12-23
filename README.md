@@ -4,10 +4,10 @@
 
 [![CI](https://github.com/0-draft/php2shell-anatomy/actions/workflows/ci.yml/badge.svg)](https://github.com/0-draft/php2shell-anatomy/actions/workflows/ci.yml)
 [![Deploy](https://github.com/0-draft/php2shell-anatomy/actions/workflows/deploy.yml/badge.svg)](https://github.com/0-draft/php2shell-anatomy/actions/workflows/deploy.yml)
-![CVSS 9.2](https://img.shields.io/badge/CVSS-9.2_critical-ff6b3d)
+![CVSS 9.2](https://img.shields.io/badge/CVSS-9.2_critical-9999cc)
 ![Astro](https://img.shields.io/badge/built_with-Astro-bc52ee)
 
-A defensive awareness page that dissects the **php2shell** PHP zero-day (**CVE-2026-109618** / **CVE-2026-109619**): why it is critical, who is affected, and how to patch in time.
+A defensive awareness page that dissects the **php2shell** PHP zero-day (**CVE-2026-109618** / **CVE-2026-109619**): why it is critical, who is affected, and which versions fix it.
 
 **Live:** <https://0-draft.github.io/php2shell-anatomy/>
 
@@ -15,19 +15,20 @@ It is built for defenders. There is **no exploit code, no payloads, and no repro
 
 ## What it covers
 
-- Patch status: fixed versions per branch, CISA KEV listing, and distro package versions.
-- Why a core PHP flaw is different from an ordinary web shell.
-- How it works, in plain terms (no recipe).
-- An interactive exposure check (PHP branch × edge filtering).
-- The disclosure timeline and the affected-version blast radius.
-- Patch / filter / upgrade guidance, and the common myths that do not help.
+- A version check and a table of affected and fixed PHP versions, on the first screen.
+- What to do: update, restart, check every host, look for a break-in.
+- Partial measures for servers that cannot be updated yet, and what does not help.
+- Fixed package versions per Linux distribution.
+- What is wrong in PHP, in plain terms (no recipe), and the timeline.
+
+The content is frozen as of 2026-12-14 and the page says so.
 
 Bilingual (English default, Japanese toggle).
 
 ## Tech stack
 
 - [Astro](https://astro.build/) static site + TypeScript (strict).
-- Hand-written CSS, a deliberate forensic-console visual identity.
+- Hand-written CSS that borrows the look of `phpinfo()`. System fonts, no third-party requests.
 - [Vitest](https://vitest.dev/) unit tests + [Playwright](https://playwright.dev/) end-to-end tests.
 - ESLint + Prettier, GitHub Actions CI, Dependabot.
 - Sitemap, robots.txt, and an Open Graph share image.
@@ -47,7 +48,7 @@ npm run preview    # serve the build
 npm run lint       # ESLint + Prettier
 npm run check      # astro check (TypeScript)
 npm run test:unit  # Vitest
-npm run test:e2e   # Playwright (builds + previews first)
+npm run test:e2e   # Playwright (serves dist/, so build first; PORT=... if 4321 is taken)
 ```
 
 ## Sources
