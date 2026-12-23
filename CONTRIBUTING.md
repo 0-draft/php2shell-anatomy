@@ -22,7 +22,7 @@ npm run lint       # ESLint + Prettier
 npm run check      # astro check (TypeScript)
 npm run test:unit  # Vitest
 npm run build      # static build
-npm run test:e2e   # Playwright (builds + previews first)
+npm run test:e2e   # Playwright (serves dist/, so build first)
 ```
 
 ## Content accuracy
@@ -33,4 +33,5 @@ Technical claims are sourced from public reporting and may change once PHP publi
 
 - Bilingual copy lives in `src/i18n.ts` (English + Japanese). Keep both in sync.
 - No em dashes in copy.
-- Match the existing dark, forensic-console visual language; do not introduce a second accent color.
+- Match the existing `phpinfo()` look: lavender headers, pale label cells, grey value cells. Red marks affected versions only.
+- PHP version numbers live in `src/logic.ts`; the table and the version check both read them from there.
